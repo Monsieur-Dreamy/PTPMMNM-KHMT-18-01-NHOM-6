@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Evidence highlight tags (<mark>) cho phần bằng chứng từ AI */
+mark.ev-positive {
+  background-color: #dcfce7;
+  color: #14532d;
+  border-bottom: 2px solid #22c55e;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+mark.ev-negative {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+  border-bottom: 2px solid #ef4444;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+mark.ev-neutral {
+  background-color: #fef3c7;
+  color: #78350f;
+  border-bottom: 2px solid #f59e0b;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* Ẩn thanh cuộn ngang cho dải danh mục tròn trên mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tối ưu giao diện khi bấm In báo cáo (window.print()) */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    break-inside: avoid;
+  }
+}

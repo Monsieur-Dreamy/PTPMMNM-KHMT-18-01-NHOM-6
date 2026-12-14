@@ -1,0 +1,323 @@
+/*
+ * Stylesheet chính + lớp dự phòng offline cho Bootstrap 5 (Customer Feedback Analyzer).
+ * Đảm bảo giao diện sắc nét, responsive, tương phản cao và điều hướng bàn phím rõ ràng
+ * ngay cả khi chạy offline 100% không có kết nối CDN.
+ */
+
+:root {
+  --cfa-bg: #f5f7fb;
+  --cfa-surface: #ffffff;
+  --cfa-border: #dce3ee;
+  --cfa-text: #1b2432;
+  --cfa-muted: #5a677d;
+  --cfa-primary: #1d4ed8;
+  --cfa-primary-hover: #1e40af;
+  --cfa-pos-bg: #dcfce7;
+  --cfa-pos-text: #14532d;
+  --cfa-pos-border: #86efac;
+  --cfa-neg-bg: #fee2e2;
+  --cfa-neg-text: #7f1d1d;
+  --cfa-neg-border: #fca5a5;
+  --cfa-neu-bg: #fef9c3;
+  --cfa-neu-text: #713f12;
+  --cfa-neu-border: #fde047;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--cfa-bg);
+  color: var(--cfa-text);
+  line-height: 1.55;
+}
+
+/* Hỗ trợ thao tác bàn phím (Keyboard Accessibility) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--cfa-primary);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  z-index: 2000;
+  border-radius: 0 0 0.5rem 0;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px;
+}
+
+/* Dự phòng bố cục cơ bản khi offline không tải được CDN Bootstrap */
+.container, .container-xl {
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.cfa-navbar {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fff;
+  padding: 0.85rem 0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+}
+
+.cfa-navbar .brand-title {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+
+.cfa-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.cfa-nav-links a {
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+.cfa-nav-links a:hover,
+.cfa-nav-links a.active {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.card {
+  background: var(--cfa-surface);
+  border: 1px solid var(--cfa-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  margin-bottom: 1.25rem;
+}
+
+.card-header {
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--cfa-border);
+  background-color: #f8fafc;
+  border-radius: 0.75rem 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.card-body {
+  padding: 1.15rem;
+}
+
+.stat-card {
+  border-left: 4px solid var(--cfa-primary);
+  padding: 1rem 1.15rem;
+  background: #fff;
+  border-radius: 0.65rem;
+  border-top: 1px solid var(--cfa-border);
+  border-right: 1px solid var(--cfa-border);
+  border-bottom: 1px solid var(--cfa-border);
+  height: 100%;
+}
+
+.stat-card.stat-valid {
+  border-left-color: #16a34a;
+}
+
+.stat-card.stat-dup {
+  border-left-color: #d97706;
+}
+
+.stat-card.stat-err {
+  border-left-color: #dc2626;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 0.86rem;
+  color: var(--cfa-muted);
+  margin-top: 0.2rem;
+}
+
+/* Badges cảm xúc có cả chữ và màu tương phản cao */
+.badge-pos {
+  background-color: var(--cfa-pos-bg) !important;
+  color: var(--cfa-pos-text) !important;
+  border: 1px solid var(--cfa-pos-border);
+  font-weight: 600;
+}
+
+.badge-neg {
+  background-color: var(--cfa-neg-bg) !important;
+  color: var(--cfa-neg-text) !important;
+  border: 1px solid var(--cfa-neg-border);
+  font-weight: 600;
+}
+
+.badge-neu {
+  background-color: var(--cfa-neu-bg) !important;
+  color: var(--cfa-neu-text) !important;
+  border: 1px solid var(--cfa-neu-border);
+  font-weight: 600;
+}
+
+/* Highlight bằng chứng (evidence) trên câu nhận xét gốc */
+.review-content-box {
+  font-size: 1.06rem;
+  line-height: 1.9;
+  padding: 1.1rem 1.25rem;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  word-break: break-word;
+}
+
+mark.ev-mark {
+  padding: 0.14rem 0.36rem;
+  margin: 0 0.08rem;
+  border-radius: 0.35rem;
+  font-weight: 600;
+}
+
+mark.ev-positive {
+  background-color: var(--cfa-pos-bg);
+  color: var(--cfa-pos-text);
+  border-bottom: 2px solid #16a34a;
+}
+
+mark.ev-negative {
+  background-color: var(--cfa-neg-bg);
+  color: var(--cfa-neg-text);
+  border-bottom: 2px solid #dc2626;
+}
+
+mark.ev-neutral {
+  background-color: var(--cfa-neu-bg);
+  color: var(--cfa-neu-text);
+  border-bottom: 2px solid #ca8a04;
+}
+
+mark.ev-mixed {
+  background-color: #ede9fe;
+  color: #4c1d95;
+  border-bottom: 2px solid #7c3aed;
+}
+
+mark.ev-mark .ev-tag {
+  display: inline-block;
+  margin-left: 0.32rem;
+  padding: 0.04rem 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 0.25rem;
+  background: rgba(15, 23, 42, 0.1);
+  vertical-align: middle;
+}
+
+/* Trạng thái đang xử lý khi gửi form gọi AI */
+.busy-banner {
+  display: none;
+}
+
+.busy-banner.is-active {
+  display: block;
+}
+
+.table th {
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #475569;
+  background-color: #f8fafc;
+}
+
+/* Ô số đếm truy nguồn trên bảng tổng hợp */
+a.count-cell {
+  display: inline-block;
+  min-width: 3.2rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 0.45rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+a.count-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+a.count-cell.cell-pos {
+  background-color: var(--cfa-pos-bg);
+  color: var(--cfa-pos-text);
+  border-color: var(--cfa-pos-border);
+}
+
+a.count-cell.cell-neg {
+  background-color: var(--cfa-neg-bg);
+  color: var(--cfa-neg-text);
+  border-color: var(--cfa-neg-border);
+}
+
+a.count-cell.cell-neu {
+  background-color: var(--cfa-neu-bg);
+  color: var(--cfa-neu-text);
+  border-color: var(--cfa-neu-border);
+}
+
+a.count-cell.cell-tot {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+a.count-cell.cell-zero {
+  background-color: #f8fafc;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  font-weight: 500;
+}
+
+a.count-cell.is-selected {
+  box-shadow: 0 0 0 3px #1d4ed8 !important;
+}
+
+@media (max-width: 767.98px) {
+  .cfa-navbar .nav-wrap {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.65rem;
+  }
+  .review-content-box {
+    font-size: 1rem;
+    padding: 0.85rem;
+  }
+}

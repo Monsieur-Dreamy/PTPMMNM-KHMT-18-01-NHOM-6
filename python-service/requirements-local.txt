@@ -1,0 +1,11 @@
+# Phụ thuộc bổ sung cho chế độ PROVIDER=local (chạy mô hình Hugging Face 4-bit nf4 trên GPU).
+# Hướng dẫn cài đặt PyTorch CUDA (ví dụ CUDA 12.8 trên RTX 3050 6GB):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements-local.txt
+# Lưu ý: Nếu môi trường Python 3.14 chưa có wheel tương thích cho torch/bitsandbytes,
+# hãy khởi tạo môi trường ảo Python 3.12 riêng (.venv-local) cho chế độ PROVIDER=local.
+-r requirements.txt
+torch>=2.5
+transformers>=4.50
+accelerate>=1.0
+bitsandbytes>=0.45

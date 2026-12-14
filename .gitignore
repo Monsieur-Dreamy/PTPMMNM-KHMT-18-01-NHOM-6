@@ -1,0 +1,35 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments & caches
+.venv/
+.venv-local/
+python-service/.venv/
+python-service/.venv-local/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Hugging Face / model weights (không đẩy trọng số mô hình lên Git)
+hf_cache/
+*.safetensors
+*.bin
+*.gguf
+*.pt
+
+# PHP runtime & logs
+php-app/storage/
+*.log
+
+# Node / Frontend / IDE / OS
+node_modules/
+frontend/dist/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
