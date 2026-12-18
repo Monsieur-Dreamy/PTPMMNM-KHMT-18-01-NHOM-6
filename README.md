@@ -5,10 +5,10 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| Trạng thái | 🟢 **Hoàn thiện toàn bộ hệ thống (`v1.1.0`)** — Frontend React/TS Build PASS · SQL 10/10 PASS · Pytest 37/37 PASS · PHP E2E 20/20 PASS |
-| Phiên bản phát hành | `v1.1.0` ([CHANGELOG.md](CHANGELOG.md)) |
+| Trạng thái | 🟢 **Hoàn thiện kiến trúc Chrome Extension Google Maps → Dashboard 1–5 sao & PhoBERT (`v2.3.0`)** — `vinai/phobert-base` (**MIT**) trên RTX 3050 CUDA · Playwright Background Tasks · `pytest` 45/45 PASS · SQL 10/10 PASS · Kiểm thử thật trên *Bún chả Hương Liên* |
+| Phiên bản phát hành | `v2.3.0` ([CHANGELOG.md](CHANGELOG.md)) |
 | Giấy phép | **MIT** ([LICENSE](LICENSE)) — xem đầy đủ bảng thành phần tại mục [9. Giấy phép & Nguồn mở](#9-giấy-phép--nguồn-mở) |
-| Môi trường kiểm chứng | Ubuntu WSL2 (`viole@ngthanh`) + Windows Host · RTX 3050 (**6GB VRAM**) · **12GB RAM** · Node `26.x` · PHP `8.5.4` · MySQL `8.4.13` · Python `3.14.4` |
+| Môi trường kiểm chứng | Ubuntu WSL2 (`viole@ngthanh`) · NVIDIA GeForce RTX 3050 (**6GB VRAM**) · **12GB RAM** · PHP `8.5.4` · MySQL `8.4.13` · Python `3.14.4` |
 | Tài liệu điều phối | [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) · [docs/handoff/phase-01.md](docs/handoff/phase-01.md) · [docs/embed-demo.html](docs/embed-demo.html) |
 
 ---
@@ -43,24 +43,20 @@
 
 ```mermaid
 flowchart LR
-    U["Khách mua hàng & Admin<br/>(Trình duyệt)"] --> FE["Frontend React + Vite<br/>127.0.0.1:5173"]
-    U --> PHP["Web PHP 8.5<br/>127.0.0.1:8080"]
-    FE -->|"Vite Proxy /api/ai<br/>POST /v1/analyze"| PY["Python FastAPI<br/>127.0.0.1:8000"]
-    FE -->|"Vite Proxy /api/db"| PHP
+    U["Khách đánh giá & Admin<br/>(Trình duyệt)"] --> PHP["Web PHP 8.5 (127.0.0.1:8080)<br/>index.php · admin.php · api.php"]
     IFR["docs/embed-demo.html<br/>(iframe)"] --> EMB["embed.php + Chart.js"]
     EMB --> PHP
     PHP <-->|"PDO utf8mb4"| DB[("MySQL 8.4<br/>feedback_db")]
-    PHP -->|"cURL JSON<br/>POST /v1/analyze"| PY
+    PHP -->|"cURL JSON<br/>POST /v1/analyze"| PY["Python FastAPI<br/>127.0.0.1:8000"]
     PY --> PRE["preprocessor.py<br/>PII mask + teencode + char-map"]
     PRE --> AD{"Adapter<br/>PROVIDER"}
     AD -->|local| HF["Qwen2.5-3B-Instruct<br/>4-bit nf4 (GPU)"]
     AD -->|gemini| GM["Gemini 2.5 Flash API"]
-    AD -->|mock| MK["Rule-based (chỉ dùng cho test/CI)"]
+    AD -->|mock| MK["Rule-based (test/CI)"]
     HF --> POST["postprocessor.py<br/>lọc topic lạ, tách khen/chê,<br/>định vị evidence"]
     GM --> POST
     MK --> POST
     POST --> PHP
-    POST --> FE
 ```
 
 **Nguyên tắc phân tầng**
@@ -97,9 +93,16 @@ customer-feedback-analyzer/
 │   ├── ISSUE_TEMPLATE/{bug_report.md, feature_request.md}
 │   ├── pull_request_template.md
 │   └── workflows/ci.yml                 # GĐ7
+├── chrome-extension/                                    # Chrome Extension Manifest V3 chèn nút AI trực tiếp lên Google Maps thật
+│   ├── manifest.json  content.js  styles.css            # MutationObserver bắt /maps/place/, chèn nút #A5E838 & công tắc ẩn nút thừa
+│   ├── popup.html  popup.js                             # Popup mở nhanh phân tích quán hiện tại & bật/tắt ẩn nút thừa
+│   └── icons/{icon16.png, icon48.png, icon128.png}
 ├── database/
-│   ├── schema.sql                       # GĐ1 — DDL đầy đủ
-│   └── seed_sample.sql                  # GĐ1 — 3 bộ chủ đề + 3 đợt demo (19 nhận xét)
+│   ├── schema.sql                       # DDL hợp nhất 9 bảng MySQL 8.4
+│   ├── migrate_gmaps.sql                # Migration idempotent 100%: thêm 7 cột Google Maps vào `products` & bộ 5 khía cạnh `Quán ăn Google Maps`
+│   ├── reset_data.sql                   # Xóa sạch toàn bộ dữ liệu 9 bảng (TRUNCATE, giữ nguyên cấu trúc)
+│   ├── seed_rag_data.sql                # Bộ dữ liệu RAG chuẩn 4 ngành hàng (16 sản phẩm, 34 chủ đề, 56 đánh giá phủ 6 ca biên, idempotent)
+│   └── seed_sample.sql                  # (Tùy chọn tham khảo GĐ1)
 ├── data/samples/
 │   ├── uit_visfd_sample.csv                             # 10 câu nhận xét điện thoại ẩn danh (chuẩn UIT-ViSFD)
 │   └── README.md                                        # Trích dẫn học thuật & điều kiện sử dụng UIT-ViSFD
@@ -108,42 +111,24 @@ customer-feedback-analyzer/
 │   ├── handoff/phase-01.md                              # Đặc tả kỹ thuật chi tiết Giai đoạn 1 (v2)
 │   └── embed-demo.html                                  # Trang HTML độc lập nhúng embed.php qua <iframe>
 ├── python-service/
-│   ├── main.py  config.py  schemas.py  service.py
+│   ├── main.py  config.py  schemas.py  service.py  gmaps_service.py  train_phobert.py
 │   ├── preprocessor.py  prompt_builder.py  postprocessor.py  rules.py
-│   ├── adapters/{__init__,base,errors,factory,mock,gemini,local_hf}.py
+│   ├── scraper/{__init__.py, gmaps_selectors.json, gmaps_scraper.py}  # Playwright Chromium scraper Google Maps (?hl=vi)
+│   ├── adapters/{__init__,base,errors,factory,mock,gemini,local_hf,phobert_adapter}.py
+│   ├── data/rag_knowledge.json                          # Cơ sở tri thức nền RAG (products, topics_by_domain, slang_and_typos, golden_examples)
 │   ├── resources/teencode.json
-│   ├── requirements.txt  requirements-local.txt
-│   └── tests/{conftest,test_preprocessor,test_postprocessor,test_api}.py
-├── php-app/
+│   ├── requirements.txt  requirements-local.txt  requirements-phobert.txt
+│   └── tests/{conftest,test_preprocessor,test_postprocessor,test_api,test_phobert,test_gmaps_scraper}.py
+├── php-app/                                             # Toàn bộ giao diện Web viết bằng PHP 8.5 (Offline Tailwind + Chart.js 4.4.7 + Lucide)
 │   ├── config.example.php  config.php                   # Cấu hình MySQL & Python API (đọc ../.env)
 │   ├── public/
-│   │   ├── index.php                                    # Quản lý đợt phân tích & bộ chủ đề động
-│   │   ├── import.php                                   # Nhập CSV / nhập tay + Màn hình xem trước bắt buộc
-│   │   ├── analyze.php                                  # Phân tích AI theo lô, Thử lại, tách unclassified
-│   │   ├── review_detail.php                            # Tô đậm evidence [start:end], CRUD nhãn & lịch sử log
-│   │   ├── report.php                                   # Lọc đa tiêu chí, Bảng tổng hợp & Truy nguồn mọi ô số đếm
-│   │   ├── export.php                                   # Xuất CSV chuẩn UTF-8 BOM theo bộ lọc hiện tại
+│   │   ├── index.php                                    # Chuyển hướng trực tiếp sang Dashboard Phân tích Quán ăn (admin.php)
+│   │   ├── admin.php                                    # Dashboard feedia thang 1–5 sao, dropdown quán vừa xem, Sơ đồ 5 Khía cạnh × 5 Mức sao, Drawer duyệt nhãn
+│   │   ├── export.php                                   # Xuất CSV UTF-8 BOM riêng cho quán đang chọn (7 cột chuẩn)
+│   │   ├── api.php                                      # Endpoint AJAX/JSON nội bộ (`gmaps_analyze`, `gmaps_job`, `gmaps_place_dashboard`, ...)
 │   │   ├── embed.php                                    # Trang biểu đồ Chart.js độc lập nhúng qua <iframe>
-│   │   └── assets/{app.css, vendor/chart.umd.min.js}    # Giao diện Bootstrap 5 + bộ vẽ biểu đồ dự phòng offline
-│   ├── src/{bootstrap,Database,PythonClient,Highlighter,ReportFilter,FeedbackRepository}.php
-│   └── views/{layout_header,layout_footer}.php
-├── frontend/                                            # Ứng dụng Frontend TMĐT & Feedia ABSA Dashboard (React 18 + TS + Vite)
-│   ├── package.json  vite.config.ts  tailwind.config.js  tsconfig.json  index.html
-│   └── src/
-│       ├── App.tsx  main.tsx  index.css
-│       ├── types/index.ts                               # Kiểu dữ liệu Product, Review, AspectPair, Order, AiSettings
-│       ├── services/{aiService,reviewApi}.ts            # Gọi trực tiếp FastAPI /v1/analyze qua Vite Proxy & đồng bộ dữ liệu
-│       ├── store/useAppStore.ts                         # Zustand store xử lý luồng khép kín 5 bước (Mua hàng -> ĐG -> AI -> Báo cáo)
-│       ├── hooks/useAnalytics.ts                        # Động cơ tính toán 100% KPI, sao TB, xu hướng, cụm khía cạnh & đề xuất cải thiện
-│       ├── utils/{currency,highlight,validation,csvExport}.ts
-│       ├── mock-data/{categories,products,reviews}.ts   # 10 ngành hàng (kèm từ điển chủ đề ABSA), 25 sản phẩm, 66 đánh giá đa sắc thái
-│       ├── components/
-│       │   ├── common/{ToastContainer,HighlightedText,StarRating,ImageLightbox}.tsx
-│       │   ├── store/{StoreLayout,ProductCard,CartDrawer,CheckoutModal,WriteReviewModal}.tsx
-│       │   └── admin/{AdminLayout,FeedbackDrawer}.tsx
-│       └── pages/
-│           ├── store/{HomePage,ShopPage,ProductDetailPage}.tsx
-│           └── admin/{AdminDashboardPage,AdminInsightsPage,AdminClustersPage,AdminReportsPage,AdminSettingsPage}.tsx
+│   │   └── assets/{tailwind.min.css, app.css, products/*.svg, reviews/*.svg, vendor/{chart.umd.min.js, lucide.min.js}}
+│   └── src/{bootstrap,Database,PythonClient,Highlighter,ReportFilter,FeedbackRepository,StoreRepository}.php
 └── tests/
     ├── sql/check_constraints.sql                        # 10 phép kiểm tra ràng buộc CSDL (ROLLBACK an toàn)
     └── e2e/run_e2e.php                                  # Kiểm thử tự động E2E xuyên suốt PHP -> Python -> MySQL
@@ -499,9 +484,10 @@ cd ~/customer-feedback-analyzer
 # - Khi chạy kiểm thử tự động / CI không cần GPU hay API key: đặt PROVIDER=mock
 # - Kết nối MySQL mặc định: DB_NAME=feedback_db, DB_USER=feedback_user, DB_PASS=123456
 
-# 1) Khởi tạo CSDL MySQL 8.4 (schema tạo 7 bảng; seed_sample nạp 24 chủ đề + 19 câu mẫu idempotent)
+# 1) Khởi tạo CSDL MySQL 8.4 (9 bảng đồng bộ) & Nạp bộ dữ liệu chuẩn RAG đa ngành hàng (Idempotent)
 mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < database/schema.sql
-mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < database/seed_sample.sql
+mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < database/reset_data.sql
+mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < database/seed_rag_data.sql
 mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < tests/sql/check_constraints.sql
 
 # 2) Kích hoạt môi trường ảo & kiểm thử Dịch vụ AI Python (FastAPI)
@@ -510,6 +496,17 @@ source .venv/bin/activate
 pip install -r requirements.txt               # gói lõi (đủ cho gemini / mock)
 # pip install -r requirements-local.txt       # cài thêm khi chạy PROVIDER=local trên GPU CUDA
 PROVIDER=mock python -m pytest -v             # 37/37 passed
+
+# 2b) Cài đặt & Chạy PhoBERT (vinai/phobert-base, MIT License) trên Windows PowerShell (Mặc định PROVIDER=phobert)
+cd D:\BTL_GP6\python-service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cu124   # Bản CUDA cho RTX 3050 (hoặc pip install torch cho CPU)
+pip install -r requirements-phobert.txt
+# (Lần đầu cần đăng nhập HF nếu repo gated: .\.venv\Scripts\huggingface-cli.exe login)
+python train_phobert.py                                               # Huấn luyện lớp phân loại -> models/phobert_absa/
+python -m pytest -v                                                   # 40/40 passed
+uvicorn main:app --host 127.0.0.1 --port 8000                         # Khởi chạy FastAPI với PROVIDER=phobert
 
 # 3) Khởi chạy API Python tại http://127.0.0.1:8000 (Swagger UI tại /docs; hỗ trợ cả /v1/analyze và alias /analyze)
 PROVIDER=mock uvicorn main:app --host 127.0.0.1 --port 8000
@@ -532,23 +529,48 @@ cd ~/customer-feedback-analyzer
 find php-app tests -name "*.php" -exec php -l {} +
 php -S 127.0.0.1:8080 -t php-app/public
 
-# 5) Trải nghiệm thực tế trên trình duyệt
-# - Ứng dụng chính:       http://127.0.0.1:8080/index.php
-# - Nhập CSV thử nghiệm:  tải tệp data/samples/uit_visfd_sample.csv tại http://127.0.0.1:8080/import.php
-# - Báo cáo & Truy nguồn: http://127.0.0.1:8080/report.php?batch_id=1 (bấm vào ô "Chê Pin" -> mở 3 câu gốc)
-# - Biểu đồ độc lập:      http://127.0.0.1:8080/embed.php?batch_id=1
-# - Demo nhúng <iframe>:  mở trực tiếp tệp docs/embed-demo.html trên trình duyệt (hoặc qua live server)
-
-# 6) Chạy kịch bản Kiểm thử Tự động E2E từ đầu đến cuối (tự bật server nếu chưa chạy & tự dọn sạch dữ liệu test)
-cd ~/customer-feedback-analyzer
-PROVIDER=mock php tests/e2e/run_e2e.php
-
-# 7) Cài đặt & Khởi chạy Ứng dụng Frontend TMĐT & Feedia ABSA Dashboard (http://127.0.0.1:5173)
-cd ~/customer-feedback-analyzer/frontend
-npm install
-npm run build                                 # Kiểm tra TypeScript (tsc -b) & đóng gói Vite (0 lỗi)
-npm run dev                                   # Mở http://127.0.0.1:5173 (Cửa hàng) & http://127.0.0.1:5173/admin (Feedia Dashboard)
+# 5) Trải nghiệm thực tế trên trình duyệt (Chỉ 2 dịch vụ: PHP :8080 & Python AI :8000)
+# - Dashboard Phân tích Quán ăn Google Maps (1–5 sao): http://127.0.0.1:8080/admin.php  (`index.php` tự chuyển hướng về đây)
+# - Xuất CSV UTF-8 BOM theo quán:                      http://127.0.0.1:8080/export.php?product_code=<place_id>
+# - Biểu đồ nhúng độc lập:                             http://127.0.0.1:8080/embed.php
+# - Chạy migration Google Maps (idempotent 100%, an toàn khi chạy lặp lại):
+mysql --default-character-set=utf8mb4 -u feedback_user -p123456 feedback_db < database/migrate_gmaps.sql
 ```
+
+### 8.0 Hướng dẫn nạp Chrome Extension (`chrome-extension/`) & Dùng trên Google Maps thật
+
+1. **Cài Playwright & trình duyệt Chromium** vào `.venv` trên Windows PowerShell:
+   ```powershell
+   cd D:\BTL_GP6\python-service
+   .\.venv\Scripts\Activate.ps1
+   pip install playwright pymysql httpx
+   playwright install chromium
+   $env:PROVIDER='phobert'; $env:PHOBERT_MODEL='vinai/phobert-base'
+   uvicorn main:app --host 127.0.0.1 --port 8000
+   ```
+2. **Nạp Chrome Extension (Manifest V3) vào Google Chrome:**
+   - Mở trình duyệt Chrome, truy cập địa chỉ `chrome://extensions`.
+   - Bật công tắc **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
+   - Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục `D:\BTL_GP6\chrome-extension`.
+3. **Phân tích quán ăn trực tiếp trên Google Maps thật:**
+   - Mở bất kỳ quán ăn nào trên `https://www.google.com/maps/place/...` (hoặc `google.com.vn/maps/place/...`).
+   - Extension tự động chèn nút xanh chanh **`⚡ Phân tích đánh giá (AI)`** ngay thanh hành động của quán (có thể bấm icon Extension để bật công tắc **Ẩn nút thừa trên Google Maps**).
+   - Bấm nút để mở ngay `http://127.0.0.1:8080/admin.php?gmaps_url=...&auto_analyze=1`: hệ thống tự kiểm tra cache 24h hoặc chạy nền `Playwright` → `PhoBERT (vinai/phobert-base)` → `MySQL`, sau đó hiển thị báo cáo trên thang **`1 sao` → `5 sao`** (4 KPI, Sơ đồ cột Nhóm/Chồng `5 Khía cạnh × 5 Mức sao` bấm lọc câu gốc, phân bố sao, dropdown chỉ hiện tối đa 8 quán vừa xem và xuất CSV UTF-8 BOM).
+   - Hoặc dán trực tiếp link Chia sẻ (`https://maps.app.goo.gl/...`) vào thanh trên cùng của `admin.php` và bấm **Phân tích** (có nút **Đồng bộ lại** khi muốn cào mới bỏ qua cache 24h).
+
+### 8.1 Cấu trúc Bộ dữ liệu RAG Đa ngành hàng (`database/seed_rag_data.sql` & `python-service/data/rag_knowledge.json`)
+
+- **Thống kê 9 bảng sau khi nạp `seed_rag_data.sql`:**
+  - `topic_sets`: **4** ngành hàng (`Điện thoại`, `Thời trang`, `Mỹ phẩm`, `Đồ ăn`) · `topics`: **34** khía cạnh giàu từ đồng nghĩa & slang.
+  - `products`: **16** sản phẩm (4 sản phẩm/ngành: `DT-IP15PM`, `DT-S24U`, `DT-XM14T`, `DT-RN13`, `TT-POLO01`, `TT-BALO01`, `TT-GIAY01`, `TT-KHOAC01`, `MP-SON01`, `MP-KCN01`, `MP-SERUM01`, `MP-SRM01`, `AN-COM01`, `AN-BUN02`, `AN-GA03`, `AN-TRA04`) kèm thông số chi tiết và 16 ảnh SVG cục bộ (`assets/products/*.svg`).
+  - `batches`: **4** đợt · `analysis_runs`: **4** lượt chạy mẫu.
+  - `reviews` & `review_meta`: **56** đánh giá rải đều trong 30 ngày gần nhất (phủ đủ 6 nhóm kiểm thử biên: đa khía cạnh đối lập, cùng khía cạnh vừa khen vừa chê, teencode/typo/PII, trung lập thật vs lỗi nghiêm trọng, nói mỉa sarcasm, và câu nhiễu `unclassified`), trong đó **35 câu (`62.5%`)** đã gán nhãn chuẩn vàng (`32 done` + `3 unclassified`) và **21 câu (`37.5%`)** ở trạng thái `pending` chờ test AI/RAG; **19 câu (`33.9%`)** đính kèm ảnh thực tế SVG cục bộ (`assets/reviews/*.svg`).
+  - `review_labels`: **76** nhãn chuẩn vàng (`is_confirmed = 1`), kiểm chứng `76/76` khớp tuyệt đối `SUBSTRING(content, evidence_start + 1, evidence_end - evidence_start) = evidence` (`0` lệch byte UTF-8) · `label_edit_logs`: **6** bản ghi lịch sử hiệu đính ca nói mỉa & đa sắc thái.
+- **Tệp tri thức nền `python-service/data/rag_knowledge.json` (UTF-8):** Gồm 4 mảng đồng bộ 100% với CSDL để nạp trực tiếp vào pipeline Retrieval/Few-shot của bộ RAG mới:
+  1. `products`: Mã SKU, tên, ngành hàng, giá bán và thông số kỹ thuật/thành phần (`specifications_and_context`) của 16 sản phẩm.
+  2. `topics_by_domain`: Danh sách 34 khía cạnh và cụm từ khóa nhận diện theo 4 ngành hàng.
+  3. `slang_and_typos`: Từ điển 32 mục lỗi gõ phím (`forrm`, `shippp`), viết tắt/teencode (`nhma`, `ko`, `kcn`, `srm`) và tiếng lóng TMĐT (`đỉnh chóp`, `chát`, `bệt`, `trương phềnh`, `thum thủm`) kèm gợi ý sắc thái.
+  4. `golden_examples`: 35 cặp `(domain, product_code, case_type, review, pairs)` chuẩn vàng kèm tọa độ `[start, end)` chính xác.
 
 ---
 
@@ -558,6 +580,8 @@ npm run dev                                   # Mở http://127.0.0.1:5173 (Cử
 |---|---|---|---|---|
 | Mã nguồn dự án | Nhóm 6 — BTL Phát triển PMMNM | `v1.0.0` | **MIT** | File [`LICENSE`](LICENSE) |
 | Môi trường hệ thống | PHP · MySQL · Python | `8.5.4` · `8.4.13` · `3.14.4` | PHP-3.01 / GPLv2 / PSF | Đã cài đặt & kiểm chứng trên Ubuntu WSL2 (RTX 3050 6GB VRAM, 12GB RAM) |
+| `vinai/phobert-base` (**Mặc định `PROVIDER=phobert`**) | VinAI Research (Dat Quoc Nguyen & Anh Tuan Nguyen, Findings of EMNLP 2020) | `phobert-base` (135M params) | **MIT** | Trích dẫn: *Nguyen, D. Q., & Nguyen, A. T. (2020). PhoBERT: Pre-trained language models for Vietnamese. Findings of the Association for Computational Linguistics: EMNLP 2020, 1037–1042.* |
+| `pyvi` / `scikit-learn` / `numpy` / `joblib` | Cộng đồng Python OSS | `0.1.1` / `1.10.0` / `2.2.6` / `1.6.0` | **MIT / BSD-3** | Tách từ tiếng Việt thuần Python (không cần Java) & lớp phân loại cảm xúc ABSA trong `requirements-phobert.txt` |
 | `Qwen/Qwen2.5-3B-Instruct` | Alibaba Cloud / Qwen Team (Hugging Face) | Qwen2.5 (09/2024) | **Qwen Research License** | Dành cho nghiên cứu & học thuật phi thương mại; trọng số tải từ Hugging Face khi chạy `PROVIDER=local` (nén 4-bit `nf4` ~2.5GB VRAM), **không** lưu trong repo |
 | `google/gemma-3-4b-it` (tùy chọn) | Google DeepMind (Hugging Face) | Gemma 3 | Gemma Terms of Use | Tùy chọn thay thế trong `LOCAL_MODEL_ID`; cần chấp nhận điều khoản trên Hugging Face |
 | Gemini API (`gemini-2.5-flash`) | Google | `2.5-flash` | Google API Terms | Tùy chọn khi đặt `PROVIDER=gemini` + `GEMINI_API_KEY`; văn bản gửi đi đã ẩn danh SĐT & Email |
@@ -603,6 +627,10 @@ npm run dev                                   # Mở http://127.0.0.1:5173 (Cử
 | 2026-12-01 | Phần 2A (GĐ2–GĐ4) — Triển khai & Nghiệm thu Web PHP Core | Carbon | **Hoàn thành 13 file trong `php-app/` (0 `TODO`):** `config.example.php`, `config.php`, `src/{bootstrap,Database,PythonClient,Highlighter,FeedbackRepository}.php`, `views/{layout_header,layout_footer}.php`, `public/{index,import,analyze,review_detail}.php`, `public/assets/app.css`. Thực thi đầy đủ: (1) Tạo đợt + bộ chủ đề động và màn hình Xem trước bắt buộc khi nhập CSV/nhập tay; (2) Gọi Python theo lô, xử lý an toàn khi Python tắt/timeout/429 kèm nút Thử lại chống ghi trùng và chuyển Gán nhãn thủ công, tách riêng danh sách `unclassified`; (3) Trang chi tiết tô đậm `<mark>` theo `[start:end]`, thêm/sửa/xóa/xác nhận đa nhãn trên cùng chủ đề và lưu vết JSON vào `label_edit_logs`. | **ĐẠT 100%:** `php -l` 13/13 file sạch lỗi; khớp `dedup_hash` 19/19 câu; E2E `PHP -> Python -> MySQL` + Retry 2 lần giữ đúng 2 nhãn & giữ `is_confirmed=1`; `curl` 7 đường dẫn đều `HTTP 200`, 0 Warning/Deprecated |
 | 2026-12-01 | Phần 2B (GĐ5–GĐ8) — Báo cáo Truy nguồn, Nhúng Biểu đồ, E2E & Phát hành `v1.0.0` | Carbon | **Hoàn thiện toàn bộ hệ thống (`0 TODO`):** (1) `php-app/src/ReportFilter.php` + mở rộng `FeedbackRepository.php` dùng chung truy vấn cho bảng tổng hợp, drill-down, CSV và embed; (2) `php-app/public/report.php` lọc đa tiêu chí và bấm truy nguồn mọi ô số đếm; (3) `php-app/public/export.php` xuất CSV chuẩn UTF-8 BOM cho Excel; (4) `php-app/public/embed.php` + `assets/vendor/chart.umd.min.js` + `docs/embed-demo.html` nhúng qua `<iframe>`, bấm cột xem câu gốc và đồng bộ trực tiếp sau khi sửa nhãn; (5) `data/samples/uit_visfd_sample.csv`, `.github/workflows/ci.yml` và kịch bản E2E tự động `tests/e2e/run_e2e.php` (tự bật dịch vụ, kiểm tra 6 bước, tự dọn sạch DB demo). | **ĐẠT 100%:** SQL 10/10 `PASS` · Pytest 37/37 `PASSED` · `php -l` 18/18 file · `run_e2e.php` 20/20 `[PASS]` · 9/9 đường dẫn HTTP 200 |
 | 2026-12-08 | GĐ9 — Xây dựng Frontend TMĐT & Feedia ABSA Dashboard (`frontend/`) | Carbon | **Hoàn thành 31 file mã nguồn React + TypeScript + Tailwind + Zustand + Recharts (`0 TODO`, bảo toàn 100% backend):** (1) Cấu hình Vite + Reverse Proxy (`/api/ai` → `127.0.0.1:8000`, `/api/db` → `127.0.0.1:8080`) và tách chunk vendor tối ưu; (2) Bộ dữ liệu mẫu đa ngành hàng gồm 10 danh mục (kèm từ điển chủ đề ABSA song ngữ), 25 sản phẩm thực tế và 66 đánh giá đa sắc thái; (3) Lớp dịch vụ `aiService.ts` gọi trực tiếp `POST /v1/analyze` & `GET /health` kèm công tắc fallback offline, `reviewApi.ts`, `useAppStore.ts` và động cơ tổng hợp `useAnalytics.ts` (0 số liệu hard-code); (4) Giao diện 1 (`/`, `/shop`), Giao diện 2 (`/product/:id` với `CheckoutModal` Verified Purchase, `WriteReviewModal` kiểm tra chống spam/trùng lặp/ảnh `<=5MB`, tô đậm `<mark>` bằng chứng AI) và Giao diện 3 (`/admin`, `/admin/insights`, `/admin/clusters`, `/admin/reports`, `/admin/settings` kèm `FeedbackDrawer` phản hồi đồng bộ hai chiều, truy nguồn ô số đếm, đề xuất cải thiện tự động & xuất CSV UTF-8 BOM). | **ĐẠT 100%:** `tsc -b && vite build` 0 lỗi / 0 cảnh báo (`4.51s`); kiểm thử E2E qua Vite Proxy `:5173` → FastAPI `:8000/v1/analyze` tách chuẩn câu `"Máy chạy nhanh nhưng pin yếu"` (`Hiệu năng: Positive [0:14]`, `Pin: Negative [21:28]`) & `:8080` HTTP 200 |
+| 2026-12-14 | GĐ10 — Tái cấu trúc & Tinh giản toàn bộ Web về PHP 8.5 + Dọn sạch CSDL cho RAG (`v2.0.0`) | Carbon | **Tinh giản hệ thống về đúng 2 dịch vụ (`:8080` PHP 8.5 & `:8000` Python AI, `0 TODO`):** (1) Dừng & gỡ bỏ hoàn toàn `frontend/` (Vite/React) cùng các trang PHP rời rạc cũ (`import.php`, `analyze.php`, `report.php`, `review_detail.php`, `export.php`, `views/`); (2) Xây dựng `php-app/src/StoreRepository.php` + `php-app/public/api.php` kết nối trực tiếp MySQL `feedback_db` qua PDO và gọi Python AI qua cURL; (3) Viết mới trọn vẹn 2 trang PHP giữ nguyên 100% giao diện đã chốt: `index.php` (PICCOLLO × Laravel eCommerce — đánh giá sao, nội dung, tải ảnh, highlight `<mark>`, nút Thử lại AI) và `admin.php` (`feedia` Dashboard — 3 tab tích hợp KPI, Sentiment Trend Chart.js, Ma trận Clusters truy nguồn, Quản lý sản phẩm/chủ đề, Drawer duyệt/sửa/xóa/trả lời, Xuất CSV UTF-8 BOM); (4) Tạo & chạy `database/reset_data.sql` xóa sạch toàn bộ bảng về `0` dòng (giữ nguyên cấu trúc) kèm giao diện Empty State an toàn trên cả 2 trang. | **ĐẠT 100%:** `php -l` 13/13 file sạch lỗi; `reset_data.sql` xác nhận 9/9 bảng = `0` dòng; kiểm thử HTTP `index.php`, `admin.php`, `api.php?action=dashboard`, `embed.php`, `:8000/health` đều trả `HTTP 200`, `0` Warning/Fatal/DivisionByZeroError trên DB trống |
+| 2026-12-14 | GĐ11 — Đồng bộ Schema 9 bảng & Xây dựng Bộ dữ liệu Chuẩn RAG Đa Ngành (`v2.1.0`) | Carbon | **Hoàn thành bộ dữ liệu thực tế & tri thức nền RAG (`0 TODO`, Idempotent 100%):** (1) Hợp nhất định nghĩa 9 bảng (`products`, `review_meta` cùng 7 bảng lõi) vào `database/schema.sql`; (2) Tạo 24 ảnh SVG cục bộ offline 100% (`php-app/public/assets/products/*.svg` & `assets/reviews/*.svg`); (3) Tạo `database/seed_rag_data.sql` cho 4 ngành hàng (`Điện thoại`, `Thời trang`, `Mỹ phẩm`, `Đồ ăn`) gồm 34 chủ đề, 16 sản phẩm, 56 đánh giá phủ đủ 6 ca kiểm thử biên (35 câu đã gán 76 nhãn vàng `is_confirmed=1` + 21 câu `pending`, 19 câu có ảnh, 6 log hiệu đính); (4) Xuất đồng bộ `python-service/data/rag_knowledge.json` (`products`, `topics_by_domain`, `slang_and_typos`, `golden_examples`). | **ĐẠT 100%:** Chạy lặp `seed_rag_data.sql` 2 lần không trùng; `check_constraints.sql` 10/10 `PASS`; đối chiếu MySQL `SUBSTRING` đạt `76/76` nhãn khớp chính xác (`0` lệch); `index.php`, `admin.php`, `embed.php` & SVG đều `HTTP 200` |
+| 2026-12-16 | GĐ12 — Nâng cấp sang PhoBERT (`vinai/phobert-base`, MIT) chạy cục bộ trên Windows CUDA (`v2.2.0`) | Carbon | **Chuyển mặc định sang `PROVIDER=phobert` (`0 TODO`, giữ nguyên 100% hợp đồng API & các adapter cũ):** (1) Thiết lập `D:\BTL_GP6\python-service\.venv` trên Windows PowerShell với PyTorch `2.6.0+cu124` (CUDA RTX 3050), `transformers`, `pyvi`, `scikit-learn`, `requirements-phobert.txt`; (2) Xây dựng `adapters/phobert_adapter.py` (tách mệnh đề giữ `char_map`, tách từ `pyvi`, so khớp chủ đề động bằng cosine embedding + từ khóa, lọc câu nhiễu `unclassified`) và `train_phobert.py` (huấn luyện trên 146 mệnh đề từ `rag_knowledge.json` + `seed_sample.sql` -> lưu checkpoint `models/phobert_absa/sentiment_head.joblib`); (3) Cập nhật `config.py`, `schemas.py`, `main.py` (`/health` trả rõ `device: "cuda"`), `.env`, `.env.example` và `tests/test_phobert.py`. | **ĐẠT 100%:** `train_phobert.py` đạt 5-Fold Macro-F1 `0.9147` (`acc 98.63%`); `pytest` **40/40 PASSED** (`15.43s`); `Invoke-RestMethod` đạt 4/4 ca bắt buộc (~151ms/req trên RTX 3050); Web PHP `:8080` kết nối `phobert` `HTTP 200` |
+| 2026-12-16 | GĐ13 — Chrome Extension Google Maps + Playwright Scraper + Dashboard Quán ăn thang 1–5 sao (`v2.3.0`) | Claude + Carbon | **Triển khai hoàn chỉnh luồng Google Maps thật → PhoBERT → Dashboard 1–5 sao (`0 TODO`):** (1) **Chrome Extension MV3 (`chrome-extension/`):** `manifest.json`, `content.js` (`MutationObserver` chèn nút `⚡ Phân tích đánh giá (AI)` `#A5E838`, lưu công tắc ẩn nút thừa qua `chrome.storage.local`), `popup.html`, `popup.js`, `styles.css`, `icons/`; (2) **Migration MySQL 8.4 (`database/migrate_gmaps.sql`):** bổ sung idempotent 7 cột Google Maps vào `products` (`latitude`, `longitude`, `address`, `source_url`, `external_rating`, `last_synced_at`, `last_viewed_at`) và bộ chủ đề `Quán ăn Google Maps` gồm 5 khía cạnh chuẩn; (3) **Python Playwright + BackgroundTasks (`python-service/`):** `scraper/gmaps_selectors.json`, `scraper/gmaps_scraper.py` (giải mã link rút gọn, mở `?hl=vi`, cuộn & bấm `Thêm`, làm sạch `(Được Google dịch)`/`(Bản gốc)`, giữ nguyên bài chỉ chấm sao), `gmaps_service.py` (cache 24h, lưu MySQL chống trùng `dedup_hash`, chạy PhoBERT trích 5 khía cạnh + `evidence`), `POST /v1/gmaps/analyze-place` (200/202) & `GET /v1/jobs/{job_id}`; (4) **Web PHP (`admin.php`, `export.php`, `index.php`, `api.php`, `StoreRepository.php`, `PythonClient.php`):** giao diện `feedia` thuần thang `1 sao → 5 sao` (`#16A34A`, `#84CC16`, `#EAB308`, `#F97316`, `#EF4444`), dropdown chỉ hiển thị tối đa 8 quán vừa xem (`source_url IS NOT NULL AND last_viewed_at IS NOT NULL`), Sơ đồ cột Nhóm/Chồng Chart.js 4.4.7 `5 Khía cạnh × 5 Mức sao` bấm lọc câu gốc trực tiếp, xuất CSV UTF-8 BOM 7 cột. | **ĐẠT 100%:** `migrate_gmaps.sql` chạy lặp 2 lần không lỗi; `check_constraints.sql` **10/10 PASS**; `php -l` **14/14 file sạch**; `pytest` **45/45 PASSED** (`10.26s`); `/health` xác nhận `provider: "phobert"`, `model: "vinai/phobert-base"`, `device: "cuda"`, `playwright_ready: true`; E2E thực tế trên Google Maps thật *Bún chả Hương Liên (24 Lê Văn Hưu, Hà Nội)* cào thành công, PhoBERT gán đủ 5 khía cạnh + `evidence`, cache 24h trả HTTP 200 tức thì, `admin.php` & `export.php` (UTF-8 BOM) trả HTTP 200 không cảnh báo |
 
 ---
 
