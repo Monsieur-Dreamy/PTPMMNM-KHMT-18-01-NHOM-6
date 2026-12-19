@@ -465,6 +465,16 @@ final class StoreRepository
                 ':wf' => $rating <= 3 ? 'Pending' : 'Resolved',
             ]);
             $this->pdo->commit();
+        } catch (PDOException $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            // Hai người gửi cùng nội dung cùng lúc: bước kiểm tra trùng ở trên có thể bị qua mặt,
+            // UNIQUE(batch_id, dedup_hash) sẽ chặn (MySQL 1062) -> báo lỗi thân thiện thay vì lỗi hệ thống.
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                throw new InvalidArgumentException('Đánh giá này bị trùng lặp nội dung đã có trên sản phẩm này.');
+            }
+            throw $e;
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
