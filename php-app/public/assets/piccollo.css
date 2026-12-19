@@ -1,0 +1,99 @@
+/* Trang Đánh giá Sản phẩm — phong cách PICCOLLO / Laravel eCommerce (#FAF9F6, #EA580C) */
+:root {
+  --pc-bg: #faf9f6;
+  --pc-surface: #ffffff;
+  --pc-border: #e8e4dc;
+  --pc-text: #1f1b16;
+  --pc-muted: #6b645a;
+  --pc-accent: #ea580c;
+  --pc-accent-dark: #c2410c;
+  --pc-accent-soft: #fff1e6;
+  --pc-pos: #15803d; --pc-pos-bg: #dcfce7;
+  --pc-neg: #b91c1c; --pc-neg-bg: #fee2e2;
+  --pc-neu: #854d0e; --pc-neu-bg: #fef9c3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pc-bg); color: var(--pc-text); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+a { color: var(--pc-accent-dark); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.pc-wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.pc-header { background: var(--pc-surface); border-bottom: 1px solid var(--pc-border); position: sticky; top: 0; z-index: 10; }
+.pc-header .pc-wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.pc-brand { font-weight: 800; letter-spacing: .08em; font-size: 20px; color: var(--pc-text); }
+.pc-brand span { color: var(--pc-accent); }
+.pc-nav a { margin-left: 18px; color: var(--pc-muted); font-weight: 600; }
+main.pc-wrap { padding-top: 24px; padding-bottom: 48px; }
+.pc-card { background: var(--pc-surface); border: 1px solid var(--pc-border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+.pc-card h2 { margin: 0 0 12px; font-size: 18px; }
+.pc-grid { display: grid; gap: 20px; grid-template-columns: 300px 1fr; align-items: start; }
+@media (max-width: 860px) { .pc-grid { grid-template-columns: 1fr; } }
+
+.pc-flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; border: 1px solid; }
+.pc-flash.success { background: var(--pc-pos-bg); border-color: #86efac; color: #14532d; }
+.pc-flash.danger  { background: var(--pc-neg-bg); border-color: #fca5a5; color: #7f1d1d; }
+.pc-flash.warning { background: var(--pc-neu-bg); border-color: #fde047; color: #713f12; }
+
+.pc-products { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.pc-product { border: 1px solid var(--pc-border); background: var(--pc-surface); border-radius: 12px; padding: 10px 14px; color: var(--pc-text); min-width: 180px; }
+.pc-product.active { border-color: var(--pc-accent); box-shadow: 0 0 0 2px var(--pc-accent-soft); }
+.pc-product small { color: var(--pc-muted); display: block; }
+
+.pc-score { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.pc-score .num { font-size: 42px; font-weight: 800; color: var(--pc-accent); line-height: 1; }
+.pc-stars { color: var(--pc-accent); letter-spacing: 2px; }
+.pc-stars .off { color: #d6d0c4; }
+.pc-dist a { display: grid; grid-template-columns: 40px 1fr 36px; align-items: center; gap: 8px; color: var(--pc-text); padding: 3px 0; border-radius: 6px; }
+.pc-dist a.active { background: var(--pc-accent-soft); }
+.pc-bar { height: 8px; background: #eee9df; border-radius: 99px; overflow: hidden; }
+.pc-bar i { display: block; height: 100%; background: var(--pc-accent); }
+
+.pc-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.pc-chip { padding: 5px 12px; border: 1px solid var(--pc-border); border-radius: 99px; background: var(--pc-surface); color: var(--pc-text); font-size: 13px; }
+.pc-chip.active { background: var(--pc-accent); border-color: var(--pc-accent); color: #fff; }
+input[type=text], input[type=search], select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--pc-border); border-radius: 10px; background: #fff; font: inherit; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--pc-accent-soft); border-color: var(--pc-accent); }
+.pc-filter input[type=search] { max-width: 260px; }
+.pc-btn { background: var(--pc-accent); color: #fff; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 700; cursor: pointer; }
+.pc-btn:hover { background: var(--pc-accent-dark); }
+.pc-btn.ghost { background: #fff; color: var(--pc-accent-dark); border: 1px solid var(--pc-accent); }
+
+.pc-review { border-top: 1px solid var(--pc-border); padding: 16px 0; }
+.pc-review:first-child { border-top: 0; }
+.pc-review-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pc-author { font-weight: 700; }
+.pc-meta { color: var(--pc-muted); font-size: 13px; }
+.pc-content { margin: 8px 0; word-break: break-word; }
+.pc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.pc-tag { font-size: 12px; padding: 2px 10px; border-radius: 99px; font-weight: 600; }
+.pc-tag.Positive { background: var(--pc-pos-bg); color: var(--pc-pos); }
+.pc-tag.Negative { background: var(--pc-neg-bg); color: var(--pc-neg); }
+.pc-tag.Neutral  { background: var(--pc-neu-bg); color: var(--pc-neu); }
+.pc-status { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: #eee9df; color: var(--pc-muted); }
+.pc-status.error { background: var(--pc-neg-bg); color: var(--pc-neg); }
+.pc-status.pending { background: var(--pc-neu-bg); color: var(--pc-neu); }
+.pc-imgs { display: flex; gap: 8px; margin-top: 8px; }
+.pc-imgs img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--pc-border); }
+.pc-reply { margin-top: 10px; padding: 10px 14px; background: var(--pc-accent-soft); border-left: 3px solid var(--pc-accent); border-radius: 8px; font-size: 14px; }
+
+/* Tô đậm bằng chứng (Highlighter::renderHighlightedContent) */
+mark.ev-mark { background: #fff3c4; color: inherit; padding: 0 2px; border-radius: 4px; border-bottom: 2px solid #f59e0b; }
+mark.ev-positive { background: var(--pc-pos-bg); border-bottom-color: #16a34a; }
+mark.ev-negative { background: var(--pc-neg-bg); border-bottom-color: #dc2626; }
+mark.ev-neutral  { background: var(--pc-neu-bg); border-bottom-color: #ca8a04; }
+mark.ev-mixed    { background: #ede9fe; border-bottom-color: #7c3aed; }
+mark.ev-mark .ev-tag { display: none; }
+mark.ev-mark:hover .ev-tag { display: inline-block; margin-left: 4px; font-size: 11px; background: #1f1b16; color: #fff; border-radius: 6px; padding: 0 6px; }
+
+/* Empty State */
+.pc-empty { text-align: center; padding: 48px 16px; color: var(--pc-muted); }
+.pc-empty .ico { font-size: 44px; color: var(--pc-accent); }
+.pc-empty h3 { color: var(--pc-text); margin: 8px 0 4px; }
+
+/* Form */
+.pc-field { margin-bottom: 12px; }
+.pc-field label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+.pc-rate { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+.pc-rate input { position: absolute; opacity: 0; }
+.pc-rate label { font-size: 30px; color: #d6d0c4; cursor: pointer; margin: 0; line-height: 1; }
+.pc-rate input:checked ~ label, .pc-rate label:hover, .pc-rate label:hover ~ label { color: var(--pc-accent); }
+.pc-help { color: var(--pc-muted); font-size: 12px; }
