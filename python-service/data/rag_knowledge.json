@@ -1,0 +1,1375 @@
+{
+  "schema_version": "rag-absa-v1.0",
+  "description": "Cơ sở tri thức nền phục vụ Retrieval-Augmented Generation (RAG) cho phân tích phản hồi khách hàng tiếng Việt đa ngành hàng (ABSA).",
+  "products": [
+    {
+      "product_code": "DT-IP15PM",
+      "name": "iPhone 15 Pro Max 256GB Titan Tự Nhiên",
+      "domain": "Điện thoại",
+      "price_vnd": 29490000,
+      "image_url": "assets/products/DT-IP15PM.svg",
+      "specifications_and_context": "Chip Apple A17 Pro 3nm, màn hình Super Retina XDR OLED 6.7 inch ProMotion 120Hz, khung viền Titan cấp hàng không vũ trụ, cụm 3 camera 48MP zoom quang 5x, pin 4422mAh hỗ trợ sạc USB-C PD 20W."
+    },
+    {
+      "product_code": "DT-S24U",
+      "name": "Samsung Galaxy S24 Ultra 5G 12GB/256GB",
+      "domain": "Điện thoại",
+      "price_vnd": 27990000,
+      "image_url": "assets/products/DT-S24U.svg",
+      "specifications_and_context": "Vi xử lý Snapdragon 8 Gen 3 for Galaxy, màn hình Dynamic AMOLED 2X 6.8 inch chống chói Gorilla Armor, bút S-Pen tích hợp, camera chính 200MP zoom 100x, pin 5000mAh sạc siêu nhanh 45W."
+    },
+    {
+      "product_code": "DT-XM14T",
+      "name": "Xiaomi 14T Pro 5G 12GB/512GB ống kính Leica",
+      "domain": "Điện thoại",
+      "price_vnd": 15990000,
+      "image_url": "assets/products/DT-XM14T.svg",
+      "specifications_and_context": "Chip MediaTek Dimensity 9300+, màn hình AMOLED 144Hz 4000 nits, hệ thống thấu kính Leica Summilux cảm biến Light Fusion 900, pin 5000mAh kèm sạc nhanh HyperCharge 120W đầy 100% trong 19 phút."
+    },
+    {
+      "product_code": "DT-RN13",
+      "name": "Redmi Note 13 Pro 4G 8GB/256GB",
+      "domain": "Điện thoại",
+      "price_vnd": 6490000,
+      "image_url": "assets/products/DT-RN13.svg",
+      "specifications_and_context": "Chip Helio G99-Ultra 6nm tiết kiệm điện, màn hình AMOLED 6.67 inch FHD+ 120Hz, camera chính 200MP OIS, pin 5000mAh kèm củ sạc nhanh 67W trong hộp, chuẩn kháng bụi nước nhẹ IP54."
+    },
+    {
+      "product_code": "TT-POLO01",
+      "name": "Áo Polo Nam Pique Cotton Coolmax Co Giãn 4 Chiều",
+      "domain": "Thời trang",
+      "price_vnd": 329000,
+      "image_url": "assets/products/TT-POLO01.svg",
+      "specifications_and_context": "Chất liệu 75% Cotton tự nhiên dệt mắt chim Pique kết hợp 20% sợi làm mát Coolmax và 5% Spandex co giãn 4 chiều, bo cổ dệt chống bai dão, form Regular Fit lịch sự cho nam từ 55kg–88kg."
+    },
+    {
+      "product_code": "TT-BALO01",
+      "name": "Balo Laptop Du Lịch UrbanPeak 40L Vải Cordura Kháng Nước",
+      "domain": "Thời trang",
+      "price_vnd": 790000,
+      "image_url": "assets/products/TT-BALO01.svg",
+      "specifications_and_context": "Vải Polyester Cordura 900D phủ trượt nước nhẹ (chống mưa phùn, không ngâm nước), ngăn chống sốc vừa laptop 17.3 inch, khóa kéo YKK Nhật Bản, đệm lưng lưới thoáng khí AirMesh 3 lớp."
+    },
+    {
+      "product_code": "TT-GIAY01",
+      "name": "Giày Chạy Bộ Nam Nữ AeroStride Cushion Đế Phylon Êm Chân",
+      "domain": "Thời trang",
+      "price_vnd": 890000,
+      "image_url": "assets/products/TT-GIAY01.svg",
+      "specifications_and_context": "Thân giày dệt Engineered Mesh thoáng khí, đế giữa Phylon đàn hồi giảm chấn kết hợp mặt đế cao su chống trượt; lưu ý phom ôm gọn bàn chân (chân bè nên tăng thêm 0.5–1 size)."
+    },
+    {
+      "product_code": "TT-KHOAC01",
+      "name": "Áo Khoác Gió 2 Lớp Chống Tia UV UPF50+ Có Mũ Tháo Rời",
+      "domain": "Thời trang",
+      "price_vnd": 450000,
+      "image_url": "assets/products/TT-KHOAC01.svg",
+      "specifications_and_context": "Lớp ngoài vải dù Microfiber cản gió trượt nước và chống nắng UPF50+, lớp lót lưới Polyester thoáng mát, túi trong có khóa kéo an toàn, mũ trùm tháo rời linh hoạt."
+    },
+    {
+      "product_code": "MP-SON01",
+      "name": "Son Kem Lì Velvet Cloud Tint 4.2g Không Khô Môi",
+      "domain": "Mỹ phẩm",
+      "price_vnd": 265000,
+      "image_url": "assets/products/MP-SON01.svg",
+      "specifications_and_context": "Chất son nhung bùn mềm mịn che rãnh môi, bổ sung dầu Jojoba và Vitamin E hạn chế khô môi; độ bám màu trung bình 4–5 tiếng (sẽ trôi lớp bóng ngoài nếu ăn đồ dầu mỡ), hương vani ngọt nhẹ."
+    },
+    {
+      "product_code": "MP-KCN01",
+      "name": "Kem Chống Nắng Kiềm Dầu SunShield SPF50+ PA++++ 50ml",
+      "domain": "Mỹ phẩm",
+      "price_vnd": 340000,
+      "image_url": "assets/products/MP-KCN01.svg",
+      "specifications_and_context": "Màng lọc chống nắng phổ rộng lai vật lý & hóa học (Zinc Oxide + Tinosorb S), nâng tông tự nhiên 0.5 tông, kiềm dầu 6 tiếng cho da dầu hỗn hợp; công thức có chứa lượng nhỏ Alcohol Denat giúp ráo mặt nhanh."
+    },
+    {
+      "product_code": "MP-SERUM01",
+      "name": "Tinh Chất Phục Hồi Cấp Ẩm HydraB5 + Hyaluronic Acid 30ml",
+      "domain": "Mỹ phẩm",
+      "price_vnd": 420000,
+      "image_url": "assets/products/MP-SERUM01.svg",
+      "specifications_and_context": "Chứa 5% Panthenol (Vitamin B5), đa phân tử Hyaluronic Acid và chiết xuất rau má Centella không cồn, không hương liệu, chuyên làm dịu da kích ứng, bong tróc sau treatment."
+    },
+    {
+      "product_code": "MP-SRM01",
+      "name": "Sữa Rửa Mặt Tạo Bọt Dịu Nhẹ Amino Ceramide pH 5.5 150ml",
+      "domain": "Mỹ phẩm",
+      "price_vnd": 195000,
+      "image_url": "assets/products/MP-SRM01.svg",
+      "specifications_and_context": "Hệ làm sạch gốc Axit Amin dịu nhẹ chuẩn pH 5.5 kết hợp 3 loại Ceramide giữ ẩm màng bảo vệ da, không chứa SLS/SLES, không gây khô căng kít sau khi rửa."
+    },
+    {
+      "product_code": "AN-COM01",
+      "name": "Cơm Tấm Sườn Nướng Mật Ong Bì Chả Trứng Ốp La",
+      "domain": "Đồ ăn",
+      "price_vnd": 65000,
+      "image_url": "assets/products/AN-COM01.svg",
+      "specifications_and_context": "Gạo tấm thơm dẻo, sườn cốt lết ướp mật ong nướng than hoa nguyên miếng 140g, bì thính, chả trứng hấp nhà làm, trứng ốp la lòng đào, kèm canh cải ngọt/canh rong biển đóng hộp chịu nhiệt 2 ngăn."
+    },
+    {
+      "product_code": "AN-BUN02",
+      "name": "Bún Bò Huế Đặc Biệt Bắp Hoa Giò Heo Chả Cua",
+      "domain": "Đồ ăn",
+      "price_vnd": 70000,
+      "image_url": "assets/products/AN-BUN02.svg",
+      "specifications_and_context": "Nước dùng ninh xương ống bò 12 giờ cùng mắm ruốc Huế và sả tươi, topping gồm bắp bò hoa thái lát, khoanh giò heo, chả cua tươi, tiết luộc; đóng tách riêng túi nước lèo nóng và hộp bún rau sống."
+    },
+    {
+      "product_code": "AN-GA03",
+      "name": "Combo Gà Rán Giòn Cay Hàn Quốc + Khoai Tây Lắc Phô Mai",
+      "domain": "Đồ ăn",
+      "price_vnd": 119000,
+      "image_url": "assets/products/AN-GA03.svg",
+      "specifications_and_context": "3 miếng gà tươi chiên bột giòn 2 lửa phủ sốt cay ngọt Gochujang Hàn Quốc, 1 phần khoai tây chiên lắc bột phô mai Cheddar, củ cải muối chua ngọt, hộp giấy có lỗ thoát hơi giữ độ giòn."
+    },
+    {
+      "product_code": "AN-TRA04",
+      "name": "Trà Ô Long Nhài Sữa Kem Phô Mai Trân Châu Hoàng Kim (700ml)",
+      "domain": "Đồ ăn",
+      "price_vnd": 52000,
+      "image_url": "assets/products/AN-TRA04.svg",
+      "specifications_and_context": "Cốt trà Ô Long ủ lạnh ướp hoa nhài tự nhiên kết hợp sữa tươi thanh trùng, lớp kem phô mai mặn béo đánh bông và trân châu hoàng kim nấu đường mía (cho phép chọn mức đường 30%/50%/70%/100%)."
+    }
+  ],
+  "topics_by_domain": [
+    {
+      "topic_set_name": "Điện thoại thông minh (RAG-ABSA)",
+      "domain": "Điện thoại",
+      "description": "Bộ 9 khía cạnh chuyên sâu phân tích đánh giá smartphone theo chuẩn UIT-ViSFD mở rộng cho RAG",
+      "topics": [
+        {
+          "name": "Hiệu năng",
+          "keywords_and_cues": "hiệu năng, chip, tốc độ xử lý, chạy nhanh, mượt, mướt, giật, lag, đơ, treo máy, chiến game, fps, đa nhiệm, nóng máy, nóng ran, quá nhiệt"
+        },
+        {
+          "name": "Pin & Sạc",
+          "keywords_and_cues": "pin, dung lượng pin, thời lượng, trâu, yếu, tụt pin, hao pin, sập nguồn, tắt nguồn, sạc, sạc nhanh, củ sạc, nóng khi sạc"
+        },
+        {
+          "name": "Màn hình",
+          "keywords_and_cues": "màn hình, tấm nền, hiển thị, độ sáng, tần số quét, 120hz, sắc nét, rực rỡ, ám vàng, chảy mực, sọc màn, cảm ứng, viền màn hình"
+        },
+        {
+          "name": "Camera",
+          "keywords_and_cues": "camera, cam, chụp ảnh, chụp đêm, quay video, chống rung, zoom, selfie, sắc nét, chân thực, bệt màu, nhiễu hạt, mờ, lấy nét"
+        },
+        {
+          "name": "Thiết kế & Hoàn thiện",
+          "keywords_and_cues": "thiết kế, ngoại hình, kiểu dáng, khung viền, titan, mặt lưng, cầm nắm, đầm tay, cấn tay, mỏng nhẹ, nặng, sang trọng, trầy xước"
+        },
+        {
+          "name": "Âm thanh & Kết nối",
+          "keywords_and_cues": "loa, âm thanh, mic, nghe gọi, sóng, 5g, wifi, bluetooth, vân tay, faceid, nhận diện khuôn mặt"
+        },
+        {
+          "name": "Bộ nhớ & Phần mềm",
+          "keywords_and_cues": "bộ nhớ, ram, rom, dung lượng lưu trữ, hệ điều hành, ios, oneui, phần mềm, lỗi vặt, cập nhật"
+        },
+        {
+          "name": "Giá cả",
+          "keywords_and_cues": "giá, giá bán, tầm giá, đắt, chát, rẻ, hời, xứng đáng, đáng đồng tiền, khuyến mãi, voucher"
+        },
+        {
+          "name": "Dịch vụ & Giao hàng",
+          "keywords_and_cues": "giao hàng, ship, vận chuyển, đóng gói, bọc chống sốc, hộp, móp hộp, nhân viên, tư vấn, bảo hành, đổi trả, chính hãng, nguyên seal"
+        }
+      ]
+    },
+    {
+      "topic_set_name": "Thời trang & Phụ kiện (RAG-ABSA)",
+      "domain": "Thời trang",
+      "description": "Bộ 8 khía cạnh phân tích đánh giá quần áo, giày dép, balo và phụ kiện thời trang",
+      "topics": [
+        {
+          "name": "Chất liệu vải",
+          "keywords_and_cues": "chất vải, chất liệu, vải, cotton, kaki, da, vải dù, mềm, mịn, thoáng mát, thấm mồ hôi, dày dặn, mỏng tang, bí nóng, xù lông, nhăn, phai màu, co giãn"
+        },
+        {
+          "name": "Form dáng & Kích cỡ",
+          "keywords_and_cues": "form, forrm, phom, dáng, lên dáng, chuẩn form, đứng dáng, tôn dáng, size, kích cỡ, vừa vặn, rộng, chật, ngắn, dài, lệch size"
+        },
+        {
+          "name": "Đường may & Hoàn thiện",
+          "keywords_and_cues": "đường may, chỉ may, chỉ thừa, khóa kéo, dây kéo, cúc áo, khuy, hình in, thêu, bong tróc, chắc chắn, tỉ mỉ, ẩu, bung chỉ"
+        },
+        {
+          "name": "Màu sắc & Họa tiết",
+          "keywords_and_cues": "màu, màu sắc, tông màu, họa tiết, giống hình, chuẩn màu, lệch màu, xỉn màu, tươi, sang"
+        },
+        {
+          "name": "Độ bền & Chống nước",
+          "keywords_and_cues": "độ bền, bền, chống nước, kháng nước, trượt nước, thấm nước, quai đeo, chịu lực, rách, sờn"
+        },
+        {
+          "name": "Cảm giác mặc / Đeo",
+          "keywords_and_cues": "cảm giác mặc, mặc êm, đeo êm, đau vai, đau chân, cọ xát, thoải mái, dễ chịu, ngứa"
+        },
+        {
+          "name": "Giá cả",
+          "keywords_and_cues": "giá, giá tiền, rẻ, đắt, chát, hời, đáng tiền, săn sale, xứng đáng"
+        },
+        {
+          "name": "Đóng gói & Giao hàng",
+          "keywords_and_cues": "giao hàng, ship, shippp, vận chuyển, đóng gói, túi zip, hộp, móp hộp, tư vấn size, đổi trả, shop"
+        }
+      ]
+    },
+    {
+      "topic_set_name": "Mỹ phẩm & Chăm sóc da (RAG-ABSA)",
+      "domain": "Mỹ phẩm",
+      "description": "Bộ 9 khía cạnh phân tích đánh giá son môi, kem chống nắng, serum và sản phẩm skincare",
+      "topics": [
+        {
+          "name": "Màu sắc & Tông da",
+          "keywords_and_cues": "màu son, lên màu, chuẩn màu, tông màu, nâng tông, trắng bệch, xuống tông, hợp da, tôn da, bợt da"
+        },
+        {
+          "name": "Kết cấu & Cảm giác trên da",
+          "keywords_and_cues": "chất son, kết cấu, chất kem, texture, mềm mịn, mỏng nhẹ, thấm nhanh, ráo mịn, bết dính, nhờn rít, khô môi, lộ vân môi, vón cục, nặng mặt"
+        },
+        {
+          "name": "Độ bám & Kiềm dầu",
+          "keywords_and_cues": "độ bám, bám màu, lâu trôi, nhanh trôi, lem, dính cốc, kiềm dầu, bóng dầu, bền màu"
+        },
+        {
+          "name": "Hiệu quả dưỡng & Công dụng",
+          "keywords_and_cues": "hiệu quả, cấp ẩm, dưỡng ẩm, làm dịu, mờ thâm, sáng da, chống nắng, sạch sâu, vô thưởng vô phạt"
+        },
+        {
+          "name": "Độ lành tính & Kích ứng",
+          "keywords_and_cues": "lành tính, dịu nhẹ, kích ứng, dị ứng, nổi mụn, lên mụn, ngứa, rát, châm chích, sưng đỏ, an toàn"
+        },
+        {
+          "name": "Mùi hương",
+          "keywords_and_cues": "mùi, mùi hương, hương thơm, thơm nhẹ, dễ chịu, mùi cồn, nồng, hắc, không mùi"
+        },
+        {
+          "name": "Bao bì & Thiết kế",
+          "keywords_and_cues": "bao bì, vỏ, thỏi son, chai, lọ, vòi pump, nắp, gãy son, rò rỉ, sang trọng, cầm chắc tay"
+        },
+        {
+          "name": "Giá cả",
+          "keywords_and_cues": "giá, giá cả, đắt, chát, rẻ, hợp túi tiền, đáng tiền, dung tích"
+        },
+        {
+          "name": "Giao hàng & Chính hãng",
+          "keywords_and_cues": "giao hàng, ship, đóng gói, chống sốc, móp hộp, tem phụ, mã vạch, chính hãng, auth, hàng giả, fake, hạn sử dụng, date"
+        }
+      ]
+    },
+    {
+      "topic_set_name": "Ẩm thực & Giao đồ ăn (RAG-ABSA)",
+      "domain": "Đồ ăn",
+      "description": "Bộ 8 khía cạnh phân tích đánh giá món ăn, đồ uống và dịch vụ giao đồ ăn trực tuyến",
+      "topics": [
+        {
+          "name": "Hương vị & Chế biến",
+          "keywords_and_cues": "hương vị, vị, ngon, đậm đà, vừa miệng, thơm, mềm, giòn, mặn, nhạt, ngọt gắt, chua, cay, khô, dai, sống, khét, ngấy, ăn hơi ghê"
+        },
+        {
+          "name": "Vệ sinh & Độ tươi",
+          "keywords_and_cues": "vệ sinh, sạch sẽ, tươi, tươi ngon, ôi thiu, thiu, thum thủm, chua loét, mùi lạ, dị vật, tóc, ruồi, đau bụng, an toàn thực phẩm"
+        },
+        {
+          "name": "Nhiệt độ món ăn",
+          "keywords_and_cues": "nóng hổi, ấm, nguội, nguội ngắt, tan đá, chảy nước, trương phềnh"
+        },
+        {
+          "name": "Khẩu phần & Định lượng",
+          "keywords_and_cues": "khẩu phần, suất ăn, phần ăn, đầy đặn, nhiều thịt, nhiều topping, no, ít, lèo tèo, độn rau"
+        },
+        {
+          "name": "Đóng gói & Dụng cụ",
+          "keywords_and_cues": "đóng gói, hộp, khay, túi, bọc màng co, chắc chắn, sạch đẹp, đổ canh, tràn, rò rỉ, thiếu đũa, thiếu thìa, giấy ăn"
+        },
+        {
+          "name": "Thời gian giao hàng",
+          "keywords_and_cues": "giao hàng, ship, shipper, tài xế, nhanh, đúng giờ, chậm, trễ, đợi lâu"
+        },
+        {
+          "name": "Giá cả",
+          "keywords_and_cues": "giá, giá tiền, đắt, chát, rẻ, bình dân, hợp lý, xứng đáng, phí ship"
+        },
+        {
+          "name": "Phục vụ & Ghi chú",
+          "keywords_and_cues": "phục vụ, quán, nhân viên, thái độ, đọc ghi chú, làm đúng yêu cầu, giao sai món, thiếu món"
+        }
+      ]
+    }
+  ],
+  "slang_and_typos": [
+    {
+      "raw": "ko",
+      "normalized": "không",
+      "category": "teencode",
+      "sentiment_hint": "negation"
+    },
+    {
+      "raw": "k",
+      "normalized": "không",
+      "category": "teencode",
+      "sentiment_hint": "negation"
+    },
+    {
+      "raw": "khum",
+      "normalized": "không",
+      "category": "slang",
+      "sentiment_hint": "negation"
+    },
+    {
+      "raw": "nhma",
+      "normalized": "nhưng mà",
+      "category": "teencode",
+      "sentiment_hint": "contrast_conjunction"
+    },
+    {
+      "raw": "nma",
+      "normalized": "nhưng mà",
+      "category": "teencode",
+      "sentiment_hint": "contrast_conjunction"
+    },
+    {
+      "raw": "sp",
+      "normalized": "sản phẩm",
+      "category": "abbreviation",
+      "sentiment_hint": "neutral"
+    },
+    {
+      "raw": "mk",
+      "normalized": "mình",
+      "category": "teencode",
+      "sentiment_hint": "neutral"
+    },
+    {
+      "raw": "đc",
+      "normalized": "được",
+      "category": "teencode",
+      "sentiment_hint": "neutral"
+    },
+    {
+      "raw": "dc",
+      "normalized": "được",
+      "category": "teencode",
+      "sentiment_hint": "neutral"
+    },
+    {
+      "raw": "rùi",
+      "normalized": "rồi",
+      "category": "teencode",
+      "sentiment_hint": "neutral"
+    },
+    {
+      "raw": "forrm",
+      "normalized": "form dáng",
+      "category": "typo",
+      "sentiment_hint": "aspect_cue:Form dáng & Kích cỡ"
+    },
+    {
+      "raw": "phom",
+      "normalized": "form dáng",
+      "category": "phonetic_loan",
+      "sentiment_hint": "aspect_cue:Form dáng & Kích cỡ"
+    },
+    {
+      "raw": "shippp",
+      "normalized": "giao hàng",
+      "category": "typo",
+      "sentiment_hint": "aspect_cue:Giao hàng"
+    },
+    {
+      "raw": "kcn",
+      "normalized": "kem chống nắng",
+      "category": "abbreviation",
+      "sentiment_hint": "product_cue:Mỹ phẩm"
+    },
+    {
+      "raw": "srm",
+      "normalized": "sữa rửa mặt",
+      "category": "abbreviation",
+      "sentiment_hint": "product_cue:Mỹ phẩm"
+    },
+    {
+      "raw": "cam",
+      "normalized": "camera",
+      "category": "abbreviation",
+      "sentiment_hint": "aspect_cue:Camera"
+    },
+    {
+      "raw": "lh",
+      "normalized": "liên hệ",
+      "category": "abbreviation",
+      "sentiment_hint": "pii_cue"
+    },
+    {
+      "raw": "đỉnh chóp",
+      "normalized": "rất xuất sắc",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "đỉnh nóc kịch trần",
+      "normalized": "cực kỳ tuyệt vời",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "mượt vãi chưởng",
+      "normalized": "chạy rất mượt mà",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "sang xịn mịn",
+      "normalized": "sang trọng và chất lượng tốt",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "hời",
+      "normalized": "giá rẻ đáng tiền",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "cuốn",
+      "normalized": "hấp dẫn ngon miệng",
+      "category": "slang",
+      "sentiment_hint": "Positive"
+    },
+    {
+      "raw": "chát",
+      "normalized": "giá đắt",
+      "category": "slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "bệt",
+      "normalized": "ảnh mất chi tiết bệt màu",
+      "category": "domain_slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "xu cà na",
+      "normalized": "xui xẻo gặp lỗi tệ",
+      "category": "slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "ố dề",
+      "normalized": "làm quá lố không tự nhiên",
+      "category": "slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "trương phềnh",
+      "normalized": "bún mì bị nở nát do để lâu",
+      "category": "domain_slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "ỉu",
+      "normalized": "mềm ỉu mất độ giòn",
+      "category": "domain_slang",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "thum thủm",
+      "normalized": "mùi hôi hỏng ôi thiu nghiêm trọng",
+      "category": "severe_defect",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "sập nguồn",
+      "normalized": "tự động tắt máy lỗi phần cứng nghiêm trọng",
+      "category": "severe_defect",
+      "sentiment_hint": "Negative"
+    },
+    {
+      "raw": "vô thưởng vô phạt",
+      "normalized": "bình thường không có tác dụng rõ rệt",
+      "category": "idiom",
+      "sentiment_hint": "Neutral"
+    }
+  ],
+  "golden_examples": [
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-IP15PM",
+      "case_type": "C1_multi_opposite",
+      "rating": 3,
+      "review": "Máy chạy nhanh mượt mà nhưng pin yếu quá, quay video 4K một lúc khung viền đã ấm lên.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hiệu năng",
+          "sentiment": "Positive",
+          "evidence": "Máy chạy nhanh mượt mà",
+          "start": 0,
+          "end": 22
+        },
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Negative",
+          "evidence": "pin yếu quá",
+          "start": 29,
+          "end": 40
+        },
+        {
+          "topic": "Thiết kế & Hoàn thiện",
+          "sentiment": "Negative",
+          "evidence": "khung viền đã ấm lên",
+          "start": 64,
+          "end": 84
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-IP15PM",
+      "case_type": "C2_same_topic_both",
+      "rating": 4,
+      "review": "Pin trâu dùng thoải mái cả ngày nhưng củ sạc đi kèm sạc hơi chậm, màn hình hiển thị sắc nét.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Positive",
+          "evidence": "Pin trâu dùng thoải mái cả ngày",
+          "start": 0,
+          "end": 31
+        },
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Negative",
+          "evidence": "sạc hơi chậm",
+          "start": 52,
+          "end": 64
+        },
+        {
+          "topic": "Màn hình",
+          "sentiment": "Positive",
+          "evidence": "màn hình hiển thị sắc nét",
+          "start": 66,
+          "end": 91
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-IP15PM",
+      "case_type": "C3_teencode_pii",
+      "rating": 4,
+      "review": "máy mượt vãi chưởng ko lag tẹo nào nhma giá hơi chát, shop xuất hóa đơn VAT qua nam.le99@gmail.com hoặc gọi 0912 345 678 giúp mk.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hiệu năng",
+          "sentiment": "Positive",
+          "evidence": "máy mượt vãi chưởng ko lag tẹo nào",
+          "start": 0,
+          "end": 34
+        },
+        {
+          "topic": "Giá cả",
+          "sentiment": "Negative",
+          "evidence": "giá hơi chát",
+          "start": 40,
+          "end": 52
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-S24U",
+      "case_type": "C4_severe_defect",
+      "rating": 1,
+      "review": "Mới dùng 3 ngày đã sập nguồn liên tục, thân máy nóng ran cực kỳ nguy hiểm, yêu cầu đổi máy mới ngay!",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Negative",
+          "evidence": "Mới dùng 3 ngày đã sập nguồn liên tục",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "topic": "Hiệu năng",
+          "sentiment": "Negative",
+          "evidence": "thân máy nóng ran cực kỳ nguy hiểm",
+          "start": 39,
+          "end": 73
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-S24U",
+      "case_type": "C4_true_neutral",
+      "rating": 3,
+      "review": "Camera chụp bình thường, pin dùng tạm ổn cho nhu cầu nghe gọi cơ bản hằng ngày.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Camera",
+          "sentiment": "Neutral",
+          "evidence": "Camera chụp bình thường",
+          "start": 0,
+          "end": 23
+        },
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Neutral",
+          "evidence": "pin dùng tạm ổn",
+          "start": 25,
+          "end": 40
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-XM14T",
+      "case_type": "C5_sarcasm",
+      "rating": 2,
+      "review": "Pin trâu thật đấy, sạc đầy 100% mà mới lướt web đúng 2 tiếng đã báo pin yếu đỏ lòm.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Negative",
+          "evidence": "sạc đầy 100% mà mới lướt web đúng 2 tiếng đã báo pin yếu đỏ lòm",
+          "start": 19,
+          "end": 82
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-XM14T",
+      "case_type": "C1_multi_opposite",
+      "rating": 5,
+      "review": "Sạc nhanh 120W cắm 20 phút đã đầy pin, màu ảnh Leica chụp chân dung rất nghệ, mức giá quá hời.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Pin & Sạc",
+          "sentiment": "Positive",
+          "evidence": "Sạc nhanh 120W cắm 20 phút đã đầy pin",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "topic": "Camera",
+          "sentiment": "Positive",
+          "evidence": "màu ảnh Leica chụp chân dung rất nghệ",
+          "start": 39,
+          "end": 76
+        },
+        {
+          "topic": "Giá cả",
+          "sentiment": "Positive",
+          "evidence": "mức giá quá hời",
+          "start": 78,
+          "end": 93
+        }
+      ]
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-RN13",
+      "case_type": "C6_noise_unclassified",
+      "rating": 4,
+      "review": "Đã nhận được kiện hàng chiều hôm qua, đang đi công tác xa nên chưa mở hộp kiểm tra máy.",
+      "expected_status": "unclassified",
+      "pairs": []
+    },
+    {
+      "domain": "Điện thoại",
+      "product_code": "DT-RN13",
+      "case_type": "C1_multi_opposite",
+      "rating": 3,
+      "review": "Màn hình AMOLED viền mỏng đẹp trong tầm giá rẻ nhưng chiến game nặng vẫn hơi giật lag.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Màn hình",
+          "sentiment": "Positive",
+          "evidence": "Màn hình AMOLED viền mỏng đẹp",
+          "start": 0,
+          "end": 29
+        },
+        {
+          "topic": "Giá cả",
+          "sentiment": "Positive",
+          "evidence": "trong tầm giá rẻ",
+          "start": 30,
+          "end": 46
+        },
+        {
+          "topic": "Hiệu năng",
+          "sentiment": "Negative",
+          "evidence": "chiến game nặng vẫn hơi giật lag",
+          "start": 53,
+          "end": 85
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-POLO01",
+      "case_type": "C3_teencode_pii",
+      "rating": 4,
+      "review": "áo lên forrm đẹp đỉnh chóp nhma shippp hơi lâu mất 5 ngày, cần đổi thêm 1 chiếc màu trắng gọi 0987.654.321 nhé shop.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Form dáng & Kích cỡ",
+          "sentiment": "Positive",
+          "evidence": "áo lên forrm đẹp đỉnh chóp",
+          "start": 0,
+          "end": 26
+        },
+        {
+          "topic": "Đóng gói & Giao hàng",
+          "sentiment": "Negative",
+          "evidence": "shippp hơi lâu mất 5 ngày",
+          "start": 32,
+          "end": 57
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-POLO01",
+      "case_type": "C2_same_topic_both",
+      "rating": 3,
+      "review": "Chất vải dày dặn đứng dáng ko bị xù lông nhưng mặc buổi trưa nắng vẫn hơi bí nóng.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Chất liệu vải",
+          "sentiment": "Positive",
+          "evidence": "Chất vải dày dặn đứng dáng ko bị xù lông",
+          "start": 0,
+          "end": 40
+        },
+        {
+          "topic": "Chất liệu vải",
+          "sentiment": "Negative",
+          "evidence": "mặc buổi trưa nắng vẫn hơi bí nóng",
+          "start": 47,
+          "end": 81
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-POLO01",
+      "case_type": "C4_true_neutral",
+      "rating": 3,
+      "review": "Màu áo bên ngoài bình thường, đường may tạm ổn đúng với tầm giá tiền phổ thông.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Màu sắc & Họa tiết",
+          "sentiment": "Neutral",
+          "evidence": "Màu áo bên ngoài bình thường",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "topic": "Đường may & Hoàn thiện",
+          "sentiment": "Neutral",
+          "evidence": "đường may tạm ổn",
+          "start": 30,
+          "end": 46
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-BALO01",
+      "case_type": "C1_multi_opposite",
+      "rating": 2,
+      "review": "Mẫu mã tuy đa dạng sang trọng nhưng chất lượng chưa xứng đáng với giá tiền, đi mưa kháng nước ko được và khóa kéo hơi rít.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Màu sắc & Họa tiết",
+          "sentiment": "Positive",
+          "evidence": "Mẫu mã tuy đa dạng sang trọng",
+          "start": 0,
+          "end": 29
+        },
+        {
+          "topic": "Giá cả",
+          "sentiment": "Negative",
+          "evidence": "chất lượng chưa xứng đáng với giá tiền",
+          "start": 36,
+          "end": 74
+        },
+        {
+          "topic": "Độ bền & Chống nước",
+          "sentiment": "Negative",
+          "evidence": "đi mưa kháng nước ko được",
+          "start": 76,
+          "end": 101
+        },
+        {
+          "topic": "Đường may & Hoàn thiện",
+          "sentiment": "Negative",
+          "evidence": "khóa kéo hơi rít",
+          "start": 105,
+          "end": 121
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-BALO01",
+      "case_type": "C1_positive",
+      "rating": 5,
+      "review": "Ngăn chống sốc dày dặn đựng vừa khít laptop 16 inch, quai đeo êm vai không bị đau lưng khi mang nặng.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Độ bền & Chống nước",
+          "sentiment": "Positive",
+          "evidence": "Ngăn chống sốc dày dặn",
+          "start": 0,
+          "end": 22
+        },
+        {
+          "topic": "Cảm giác mặc / Đeo",
+          "sentiment": "Positive",
+          "evidence": "quai đeo êm vai không bị đau lưng khi mang nặng",
+          "start": 53,
+          "end": 100
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-GIAY01",
+      "case_type": "C5_sarcasm",
+      "rating": 2,
+      "review": "Shop đóng gói cẩn thận quá cơ nên hộp giày móp nát nguyên bốn góc, form giày lại chật cứng đau hết đầu ngón chân.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Đóng gói & Giao hàng",
+          "sentiment": "Negative",
+          "evidence": "hộp giày móp nát nguyên bốn góc",
+          "start": 34,
+          "end": 65
+        },
+        {
+          "topic": "Form dáng & Kích cỡ",
+          "sentiment": "Negative",
+          "evidence": "form giày lại chật cứng",
+          "start": 67,
+          "end": 90
+        },
+        {
+          "topic": "Cảm giác mặc / Đeo",
+          "sentiment": "Negative",
+          "evidence": "đau hết đầu ngón chân",
+          "start": 91,
+          "end": 112
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-GIAY01",
+      "case_type": "C1_multi_opposite",
+      "rating": 5,
+      "review": "Đế Phylon chạy bộ cực êm và nhẹ chân, shop tư vấn tăng 1 size cho chân bè nên mang vừa in.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Cảm giác mặc / Đeo",
+          "sentiment": "Positive",
+          "evidence": "Đế Phylon chạy bộ cực êm và nhẹ chân",
+          "start": 0,
+          "end": 36
+        },
+        {
+          "topic": "Đóng gói & Giao hàng",
+          "sentiment": "Positive",
+          "evidence": "shop tư vấn tăng 1 size cho chân bè",
+          "start": 38,
+          "end": 73
+        },
+        {
+          "topic": "Form dáng & Kích cỡ",
+          "sentiment": "Positive",
+          "evidence": "mang vừa in",
+          "start": 78,
+          "end": 89
+        }
+      ]
+    },
+    {
+      "domain": "Thời trang",
+      "product_code": "TT-KHOAC01",
+      "case_type": "C6_noise_unclassified",
+      "rating": 5,
+      "review": "Hôm nay ngoài trời mưa to gió lớn quá, cảm ơn anh shipper nhiệt tình giao hàng tận cửa.",
+      "expected_status": "unclassified",
+      "pairs": []
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SON01",
+      "case_type": "C1_multi_opposite",
+      "rating": 3,
+      "review": "Màu son đỏ đất chuẩn đẹp tôn da nhưng độ bám màu kém, mới ăn nhẹ một bữa là trôi sạch.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Màu sắc & Tông da",
+          "sentiment": "Positive",
+          "evidence": "Màu son đỏ đất chuẩn đẹp tôn da",
+          "start": 0,
+          "end": 31
+        },
+        {
+          "topic": "Độ bám & Kiềm dầu",
+          "sentiment": "Negative",
+          "evidence": "độ bám màu kém, mới ăn nhẹ một bữa là trôi sạch",
+          "start": 38,
+          "end": 85
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SON01",
+      "case_type": "C2_same_topic_both",
+      "rating": 4,
+      "review": "Chất son lúc mới thoa mềm mịn như nhung nhưng để tầm 4 tiếng bắt đầu hơi khô viền môi, mùi vani thơm nhẹ.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Kết cấu & Cảm giác trên da",
+          "sentiment": "Positive",
+          "evidence": "Chất son lúc mới thoa mềm mịn như nhung",
+          "start": 0,
+          "end": 39
+        },
+        {
+          "topic": "Kết cấu & Cảm giác trên da",
+          "sentiment": "Negative",
+          "evidence": "để tầm 4 tiếng bắt đầu hơi khô viền môi",
+          "start": 46,
+          "end": 85
+        },
+        {
+          "topic": "Mùi hương",
+          "sentiment": "Positive",
+          "evidence": "mùi vani thơm nhẹ",
+          "start": 87,
+          "end": 104
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SON01",
+      "case_type": "C5_sarcasm",
+      "rating": 2,
+      "review": "Quảng cáo son lì lâu trôi ghê, mới uống đúng một ngụm nước lọc đã dính hết lên thành cốc chẳng còn tí màu nào.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Độ bám & Kiềm dầu",
+          "sentiment": "Negative",
+          "evidence": "mới uống đúng một ngụm nước lọc đã dính hết lên thành cốc chẳng còn tí màu nào",
+          "start": 31,
+          "end": 109
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SON01",
+      "case_type": "C4_severe_defect",
+      "rating": 1,
+      "review": "Mở hộp ra đầu cọ son bị gãy gập rò rỉ lem nhem khắp vỏ, thoa thử lên môi còn bị ngứa rát sưng đỏ!",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Bao bì & Thiết kế",
+          "sentiment": "Negative",
+          "evidence": "đầu cọ son bị gãy gập rò rỉ lem nhem khắp vỏ",
+          "start": 10,
+          "end": 54
+        },
+        {
+          "topic": "Độ lành tính & Kích ứng",
+          "sentiment": "Negative",
+          "evidence": "thoa thử lên môi còn bị ngứa rát sưng đỏ",
+          "start": 56,
+          "end": 96
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-KCN01",
+      "case_type": "C3_teencode_pii",
+      "rating": 4,
+      "review": "kcn thấm nhanh ráo mịn ko bị vón cục đâu nhma mùi cồn hơi nồng xíu, cần tư vấn thêm gửi mail baohan.skincare@outlook.com nha.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Kết cấu & Cảm giác trên da",
+          "sentiment": "Positive",
+          "evidence": "kcn thấm nhanh ráo mịn ko bị vón cục đâu",
+          "start": 0,
+          "end": 40
+        },
+        {
+          "topic": "Mùi hương",
+          "sentiment": "Negative",
+          "evidence": "mùi cồn hơi nồng xíu",
+          "start": 46,
+          "end": 66
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-KCN01",
+      "case_type": "C1_positive",
+      "rating": 5,
+      "review": "Kiềm dầu đỉnh thật sự suốt 6 tiếng không bóng nhờn, nâng tông nhẹ nhàng tự nhiên, tem phụ chính hãng rõ ràng.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Độ bám & Kiềm dầu",
+          "sentiment": "Positive",
+          "evidence": "Kiềm dầu đỉnh thật sự suốt 6 tiếng không bóng nhờn",
+          "start": 0,
+          "end": 50
+        },
+        {
+          "topic": "Màu sắc & Tông da",
+          "sentiment": "Positive",
+          "evidence": "nâng tông nhẹ nhàng tự nhiên",
+          "start": 52,
+          "end": 80
+        },
+        {
+          "topic": "Giao hàng & Chính hãng",
+          "sentiment": "Positive",
+          "evidence": "tem phụ chính hãng rõ ràng",
+          "start": 82,
+          "end": 108
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SERUM01",
+      "case_type": "C1_positive",
+      "rating": 5,
+      "review": "Serum B5 lành tính không mùi không cồn, bôi lên vùng da bong tróc sau peel làm dịu tức thì, cấp ẩm rất tốt.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Độ lành tính & Kích ứng",
+          "sentiment": "Positive",
+          "evidence": "Serum B5 lành tính",
+          "start": 0,
+          "end": 18
+        },
+        {
+          "topic": "Mùi hương",
+          "sentiment": "Positive",
+          "evidence": "không mùi",
+          "start": 19,
+          "end": 28
+        },
+        {
+          "topic": "Hiệu quả dưỡng & Công dụng",
+          "sentiment": "Positive",
+          "evidence": "làm dịu tức thì, cấp ẩm rất tốt",
+          "start": 75,
+          "end": 106
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SERUM01",
+      "case_type": "C4_true_neutral",
+      "rating": 3,
+      "review": "Kết cấu serum thấm ở mức bình thường, hiệu quả phục hồi tạm ổn chứ chưa thấy khác biệt rõ rệt.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Kết cấu & Cảm giác trên da",
+          "sentiment": "Neutral",
+          "evidence": "Kết cấu serum thấm ở mức bình thường",
+          "start": 0,
+          "end": 36
+        },
+        {
+          "topic": "Hiệu quả dưỡng & Công dụng",
+          "sentiment": "Neutral",
+          "evidence": "hiệu quả phục hồi tạm ổn",
+          "start": 38,
+          "end": 62
+        }
+      ]
+    },
+    {
+      "domain": "Mỹ phẩm",
+      "product_code": "MP-SRM01",
+      "case_type": "C1_multi_opposite",
+      "rating": 4,
+      "review": "Rửa mặt sạch dịu nhẹ không hề bị khô căng da, giá rẻ học sinh nhưng vòi nhấn tạo bọt hơi cứng tay.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hiệu quả dưỡng & Công dụng",
+          "sentiment": "Positive",
+          "evidence": "Rửa mặt sạch dịu nhẹ không hề bị khô căng da",
+          "start": 0,
+          "end": 44
+        },
+        {
+          "topic": "Giá cả",
+          "sentiment": "Positive",
+          "evidence": "giá rẻ học sinh",
+          "start": 46,
+          "end": 61
+        },
+        {
+          "topic": "Bao bì & Thiết kế",
+          "sentiment": "Negative",
+          "evidence": "vòi nhấn tạo bọt hơi cứng tay",
+          "start": 68,
+          "end": 97
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-COM01",
+      "case_type": "C2_same_topic_both",
+      "rating": 3,
+      "review": "Miếng sườn nướng vị đậm đà thơm mật ong nhưng phần mỡ bì ăn hơi ghê ngấy, hộp cơm đóng gói sạch sẽ.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Positive",
+          "evidence": "Miếng sườn nướng vị đậm đà thơm mật ong",
+          "start": 0,
+          "end": 39
+        },
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Negative",
+          "evidence": "phần mỡ bì ăn hơi ghê ngấy",
+          "start": 46,
+          "end": 72
+        },
+        {
+          "topic": "Đóng gói & Dụng cụ",
+          "sentiment": "Positive",
+          "evidence": "hộp cơm đóng gói sạch sẽ",
+          "start": 74,
+          "end": 98
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-COM01",
+      "case_type": "C4_severe_defect",
+      "rating": 1,
+      "review": "Đồ ăn giao tới có mùi thum thủm chua loét, hộp canh rau bị ôi thiu sủi bọt không thể chấp nhận được!",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Vệ sinh & Độ tươi",
+          "sentiment": "Negative",
+          "evidence": "Đồ ăn giao tới có mùi thum thủm chua loét, hộp canh rau bị ôi thiu sủi bọt",
+          "start": 0,
+          "end": 74
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-COM01",
+      "case_type": "C1_positive",
+      "rating": 5,
+      "review": "Khẩu phần cơm đầy đặn ăn no căng bụng, cơm tấm nóng hổi dẻo thơm, quán đọc kỹ ghi chú không bỏ hành.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Khẩu phần & Định lượng",
+          "sentiment": "Positive",
+          "evidence": "Khẩu phần cơm đầy đặn ăn no căng bụng",
+          "start": 0,
+          "end": 37
+        },
+        {
+          "topic": "Nhiệt độ món ăn",
+          "sentiment": "Positive",
+          "evidence": "cơm tấm nóng hổi",
+          "start": 39,
+          "end": 55
+        },
+        {
+          "topic": "Phục vụ & Ghi chú",
+          "sentiment": "Positive",
+          "evidence": "quán đọc kỹ ghi chú không bỏ hành",
+          "start": 66,
+          "end": 99
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-BUN02",
+      "case_type": "C5_sarcasm",
+      "rating": 2,
+      "review": "Giao hàng thần tốc thật sự, đặt ăn trưa lúc 11h mà gần 2h chiều bún trương phềnh nguội ngắt mới tới nơi.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Thời gian giao hàng",
+          "sentiment": "Negative",
+          "evidence": "đặt ăn trưa lúc 11h mà gần 2h chiều",
+          "start": 28,
+          "end": 63
+        },
+        {
+          "topic": "Nhiệt độ món ăn",
+          "sentiment": "Negative",
+          "evidence": "bún trương phềnh nguội ngắt",
+          "start": 64,
+          "end": 91
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-BUN02",
+      "case_type": "C1_multi_opposite",
+      "rating": 4,
+      "review": "Nước lèo thơm mùi mắm ruốc chuẩn vị Huế và thịt bắp bò nhiều nhưng túi buộc sơ sài làm đổ mất một ít nước.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Positive",
+          "evidence": "Nước lèo thơm mùi mắm ruốc chuẩn vị Huế",
+          "start": 0,
+          "end": 39
+        },
+        {
+          "topic": "Khẩu phần & Định lượng",
+          "sentiment": "Positive",
+          "evidence": "thịt bắp bò nhiều",
+          "start": 43,
+          "end": 60
+        },
+        {
+          "topic": "Đóng gói & Dụng cụ",
+          "sentiment": "Negative",
+          "evidence": "túi buộc sơ sài làm đổ mất một ít nước",
+          "start": 67,
+          "end": 105
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-BUN02",
+      "case_type": "C6_noise_unclassified",
+      "rating": 5,
+      "review": "Test thử tính năng gửi đánh giá trên giao diện web mới của cửa hàng.",
+      "expected_status": "unclassified",
+      "pairs": []
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-GA03",
+      "case_type": "C1_multi_opposite",
+      "rating": 4,
+      "review": "Gà rán vỏ ngoài vẫn giòn rụm sốt cay ngọt cực cuốn nhưng khoai tây chiên đi kèm bị ỉu mềm hết rồi.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Positive",
+          "evidence": "Gà rán vỏ ngoài vẫn giòn rụm sốt cay ngọt cực cuốn",
+          "start": 0,
+          "end": 50
+        },
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Negative",
+          "evidence": "khoai tây chiên đi kèm bị ỉu mềm hết rồi",
+          "start": 57,
+          "end": 97
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-GA03",
+      "case_type": "C3_teencode_pii",
+      "rating": 4,
+      "review": "gà ngon đỉnh nóc kịch trần nhma quán giao thiếu mất hũ củ cải muối rùi, bù đơn sau gọi số 0905 112 233 giúp e nha.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Positive",
+          "evidence": "gà ngon đỉnh nóc kịch trần",
+          "start": 0,
+          "end": 26
+        },
+        {
+          "topic": "Phục vụ & Ghi chú",
+          "sentiment": "Negative",
+          "evidence": "quán giao thiếu mất hũ củ cải muối rùi",
+          "start": 32,
+          "end": 70
+        }
+      ]
+    },
+    {
+      "domain": "Đồ ăn",
+      "product_code": "AN-TRA04",
+      "case_type": "C1_multi_opposite",
+      "rating": 3,
+      "review": "Cốt trà ô long thơm mùi nhài rõ vị và kem phô mai béo mặn ngon nhưng dặn 50% đường quán vẫn pha ngọt gắt cổ.",
+      "expected_status": "ok",
+      "pairs": [
+        {
+          "topic": "Hương vị & Chế biến",
+          "sentiment": "Positive",
+          "evidence": "Cốt trà ô long thơm mùi nhài rõ vị và kem phô mai béo mặn ngon",
+          "start": 0,
+          "end": 62
+        },
+        {
+          "topic": "Phục vụ & Ghi chú",
+          "sentiment": "Negative",
+          "evidence": "dặn 50% đường quán vẫn pha ngọt gắt cổ",
+          "start": 69,
+          "end": 107
+        }
+      ]
+    }
+  ]
+}
