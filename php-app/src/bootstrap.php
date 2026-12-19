@@ -11,7 +11,10 @@ require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/PythonClient.php';
 require_once __DIR__ . '/Highlighter.php';
 require_once __DIR__ . '/ReportFilter.php';
-require_once __DIR__ . '/FeedbackRepository.php';
+// FeedbackRepository.php là lớp cũ (bản batch); chỉ nạp khi tồn tại để không gây Fatal error trên toàn bộ trang.
+if (is_file(__DIR__ . '/FeedbackRepository.php')) {
+    require_once __DIR__ . '/FeedbackRepository.php';
+}
 require_once __DIR__ . '/StoreRepository.php';
 
 use App\Database;
