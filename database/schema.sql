@@ -1,11 +1,15 @@
--- Customer Feedback Analyzer — schema v1 (MySQL 8.4)
+-- Customer Feedback Analyzer — Unified 9-Table Schema v2 (MySQL 8.4)
+-- Bao gồm: topic_sets, topics, products, batches, analysis_runs,
+--          reviews, review_meta, review_labels, label_edit_logs.
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS label_edit_logs;
 DROP TABLE IF EXISTS review_labels;
+DROP TABLE IF EXISTS review_meta;
 DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS analysis_runs;
 DROP TABLE IF EXISTS batches;
+DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS topics;
 DROP TABLE IF EXISTS topic_sets;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -33,6 +37,23 @@ CREATE TABLE topics (
   PRIMARY KEY (id),
   UNIQUE KEY uq_topics_set_name (topic_set_id, name),
   CONSTRAINT fk_topics_set FOREIGN KEY (topic_set_id) REFERENCES topic_sets(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE products (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_code VARCHAR(64) NOT NULL,
+  name         VARCHAR(255) NOT NULL,
+  domain       VARCHAR(100) NOT NULL DEFAULT 'Sản phẩm chung',
+  description  TEXT NULL,
+  price        DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  image_url    VARCHAR(500) NULL,
+  topic_set_id INT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_products_code (product_code),
+  KEY idx_products_domain (domain),
+  CONSTRAINT fk_products_topic_set FOREIGN KEY (topic_set_id) REFERENCES topic_sets(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE batches (
@@ -93,6 +114,22 @@ CREATE TABLE reviews (
   CONSTRAINT chk_reviews_content_len CHECK (CHAR_LENGTH(content) BETWEEN 1 AND 2000),
   CONSTRAINT fk_reviews_batch    FOREIGN KEY (batch_id)    REFERENCES batches(id)       ON DELETE CASCADE,
   CONSTRAINT fk_reviews_last_run FOREIGN KEY (last_run_id) REFERENCES analysis_runs(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE review_meta (
+  review_id        BIGINT UNSIGNED NOT NULL,
+  author_name      VARCHAR(120) NOT NULL DEFAULT 'Khách hàng',
+  rating           TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  variant_label    VARCHAR(120) NOT NULL DEFAULT 'Tiêu chuẩn',
+  images_json      JSON NULL,
+  admin_reply      TEXT NULL,
+  admin_replied_at DATETIME NULL,
+  workflow_status  ENUM('Pending','Resolved') NOT NULL DEFAULT 'Pending',
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (review_id),
+  KEY idx_review_meta_workflow (workflow_status),
+  CONSTRAINT chk_review_meta_rating CHECK (rating BETWEEN 1 AND 5),
+  CONSTRAINT fk_review_meta_review FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE review_labels (
