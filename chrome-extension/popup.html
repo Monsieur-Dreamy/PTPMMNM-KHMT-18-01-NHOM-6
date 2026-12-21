@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedia AI — Google Maps Đa lĩnh vực</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: #F7F9FB;
+      color: #181A20;
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #E5E7EB;
+      margin-bottom: 12px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #A5E838;
+      color: #181A20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      border: 1.5px solid #181A20;
+    }
+    .title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .subtitle { font-size: 11px; color: #64748B; font-weight: 600; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #EEF2F6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94A3B8;
+      margin-bottom: 4px;
+    }
+    .place-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      word-break: break-word;
+    }
+    .place-hint {
+      font-size: 11px;
+      color: #64748B;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: #A5E838;
+      color: #181A20;
+      border: 1.5px solid #181A20;
+      margin-bottom: 8px;
+    }
+    .btn-secondary {
+      background: #181A20;
+      color: #FFFFFF;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toggle-title { font-size: 12px; font-weight: 700; color: #1E293B; }
+    .toggle-desc { font-size: 11px; color: #64748B; margin-top: 2px; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.2s;
+      border-radius: 9999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    input:checked + .slider { background-color: #A5E838; }
+    input:checked + .slider:before { transform: translateX(18px); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">⚡</div>
+    <div>
+      <div class="title">Feedia ABSA Maps</div>
+      <div class="subtitle">Dual-Model · PhoBERT + Bi-Encoder</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">Địa điểm trên tab hiện tại</div>
+    <div id="place-name" class="place-name">Đang kiểm tra tab...</div>
+    <div id="place-hint" class="place-hint"></div>
+  </div>
+
+  <button id="btn-analyze" class="btn btn-primary" disabled>
+    ⚡ Mở Popover cấu hình &amp; Phân tích
+  </button>
+
+  <div class="card">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-title">Ẩn nút thừa trên Google Maps</div>
+        <div class="toggle-desc">Chỉ giữ lại nút Phân tích AI (ẩn Đường đi, Lưu, Chia sẻ...)</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-hide-extra" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <button id="btn-dashboard" class="btn btn-secondary">
+    Mở Dashboard Đa lĩnh vực (:8080)
+  </button>
+
+  <script src="popup.js"></script>
+</body>
+</html>

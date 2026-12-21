@@ -1,0 +1,291 @@
+/* Feedia ABSA Chrome Extension — Nút & Popover cấu hình phân tích trên Google Maps */
+
+.feedia-ai-action-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.feedia-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: #A5E838 !important;
+  color: #181A20 !important;
+  font-family: 'Google Sans', 'Roboto', 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  padding: 10px 16px !important;
+  border: 1.5px solid #181A20 !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 10px rgba(24, 26, 32, 0.16) !important;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  z-index: 9999 !important;
+}
+
+.feedia-ai-btn:hover {
+  background-color: #93D826 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 14px rgba(24, 26, 32, 0.22) !important;
+}
+
+.feedia-ai-btn:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+.feedia-ai-floating {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  z-index: 2147483640 !important;
+}
+
+.feedia-hidden-extra-btn {
+  display: none !important;
+}
+
+/* Popover cấu hình bo tròn ngay cạnh nút */
+#feedia-ai-popover {
+  position: fixed;
+  width: 348px;
+  max-width: calc(100vw - 24px);
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 18px;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+  font-family: 'Inter', 'Google Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+  z-index: 2147483645;
+  overflow: hidden;
+  display: none;
+}
+
+#feedia-ai-popover.feedia-open {
+  display: block;
+}
+
+.feedia-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+  background: #181A20;
+  color: #FFFFFF;
+}
+
+.feedia-pop-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.feedia-pop-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #A5E838;
+  color: #181A20;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.feedia-pop-close {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.feedia-pop-close:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.feedia-pop-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.feedia-pop-place {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.feedia-pop-place-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feedia-pop-place-meta {
+  font-size: 11px;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+.feedia-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  margin-bottom: 6px;
+}
+
+.feedia-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feedia-pill {
+  flex: 1 1 auto;
+  min-width: 60px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.12s ease;
+}
+
+.feedia-pill:hover {
+  border-color: #94A3B8;
+  background: #F8FAFC;
+}
+
+.feedia-pill.feedia-active {
+  background: #A5E838;
+  border-color: #181A20;
+  color: #181A20;
+  font-weight: 800;
+}
+
+.feedia-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  user-select: none;
+}
+
+.feedia-checkbox-row input {
+  width: 15px;
+  height: 15px;
+  accent-color: #181A20;
+  cursor: pointer;
+}
+
+.feedia-start-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #181A20;
+  background: #A5E838;
+  color: #181A20;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(24, 26, 32, 0.14);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.feedia-start-btn:hover:not(:disabled) {
+  background: #93D826;
+}
+
+.feedia-start-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.feedia-progress-box {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.feedia-progress-box.feedia-visible {
+  display: flex;
+}
+
+.feedia-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.feedia-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.feedia-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #A5E838;
+  transition: width 0.25s ease;
+}
+
+.feedia-error-msg {
+  display: none;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.feedia-error-msg.feedia-visible {
+  display: block;
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="g_MP-SRM01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#g_MP-SRM01)" />
+  <circle cx="540" cy="90" r="110" fill="#ffffff" fill-opacity="0.08" />
+  <circle cx="90" cy="400" r="130" fill="#ffffff" fill-opacity="0.06" />
+  <rect x="44" y="42" width="230" height="36" rx="18" fill="#ffffff" fill-opacity="0.18" />
+  <text x="62" y="66" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="1">AMINO pH 5.5</text>
+  <text x="44" y="138" fill="#FDE68A" font-family="Consolas, monospace" font-size="18" font-weight="700">SKU: MP-SRM01 · MỸ PHẨM</text>
+  <text x="44" y="195" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="28" font-weight="800">Sữa Rửa Mặt Tạo Bọt Dịu Nhẹ Amino </text>
+  <text x="44" y="234" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="25" font-weight="700" fill-opacity="0.92">Ceramide pH 5.5 150ml</text>
+  <rect x="44" y="370" width="240" height="58" rx="16" fill="#ffffff" fill-opacity="0.95" />
+  <text x="66" y="407" fill="#064E3B" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="900">195.000 ₫</text>
+</svg>
