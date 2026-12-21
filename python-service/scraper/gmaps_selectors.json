@@ -1,0 +1,78 @@
+{
+  "consent_accept_buttons": [
+    "button[aria-label*='Accept all']",
+    "button[aria-label*='Chấp nhận tất cả']",
+    "button:has-text('Chấp nhận tất cả')",
+    "button:has-text('Accept all')",
+    "form[action*='consent'] button"
+  ],
+  "place_title": [
+    "h1.DUwDvf",
+    "div[role='main'] h1",
+    "h1"
+  ],
+  "place_address": [
+    "button[data-item-id='address'] div.fontBodyMedium",
+    "button[data-item-id='address']",
+    "button[aria-label^='Địa chỉ:']",
+    "button[aria-label^='Address:']"
+  ],
+  "place_rating": [
+    "div.F7nice span[aria-hidden='true']",
+    "div.fontDisplayLarge",
+    "span.ceNzKf[aria-label]"
+  ],
+  "place_photo": [
+    "button.aoRNLd img",
+    "div.ZKCDEc img",
+    "div[role='main'] img[src*='googleusercontent']"
+  ],
+  "reviews_tab": [
+    "button[role='tab'][aria-label*='Bài đánh giá']",
+    "button[role='tab'][aria-label*='Đánh giá']",
+    "button[role='tab'][aria-label*='Reviews']",
+    "button[role='tab']:has-text('Bài đánh giá')",
+    "button[role='tab']:has-text('Reviews')"
+  ],
+  "sort_button": [
+    "button[aria-label*='Sắp xếp']",
+    "button[aria-label*='Sort']",
+    "button[data-value='Sắp xếp']",
+    "button[data-value='Sort']"
+  ],
+  "sort_newest_item": [
+    "div[role='menuitemradio']:has-text('Mới nhất')",
+    "div[role='menuitemradio']:has-text('Newest')",
+    "div[role='menuitemradio'][data-index='1']"
+  ],
+  "scrollable_feed": [
+    "div.m6QErb.DxyBCb.kA9KIf.dS8AEf",
+    "div.m6QErb.DxyBCb.kA9KIf",
+    "div[role='main'] div.m6QErb.DxyBCb"
+  ],
+  "review_card": [
+    "div.jftiEf[data-review-id]",
+    "div.jftiEf"
+  ],
+  "expand_more_button": [
+    "button.w8nwRe.kyuRq",
+    "button[aria-label*='Xem thêm']",
+    "button[aria-label*='See more']",
+    "button.w8nwRe"
+  ],
+  "review_author": [
+    "div.d4r55",
+    "button.al6Kxe div.d4r55"
+  ],
+  "review_rating": [
+    "span.kvMYJc[aria-label]",
+    "span[role='img'][aria-label*='sao']",
+    "span[role='img'][aria-label*='star']"
+  ],
+  "review_time": [
+    "span.rsqaWe"
+  ],
+  "review_text": [
+    "span.wiI7pd"
+  ]
+}

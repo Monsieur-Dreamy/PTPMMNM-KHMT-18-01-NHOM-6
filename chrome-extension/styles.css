@@ -1,0 +1,55 @@
+/* Feedia ABSA Chrome Extension — Nút Phân tích đánh giá (AI) trên Google Maps */
+
+.feedia-ai-action-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.feedia-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: #A5E838 !important;
+  color: #181A20 !important;
+  font-family: 'Google Sans', 'Roboto', 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  padding: 10px 16px !important;
+  border: 1.5px solid #181A20 !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 10px rgba(24, 26, 32, 0.16) !important;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  z-index: 9999 !important;
+}
+
+.feedia-ai-btn:hover {
+  background-color: #93D826 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 14px rgba(24, 26, 32, 0.22) !important;
+}
+
+.feedia-ai-btn:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+/* Chế độ nổi dự phòng nếu Google Maps thay đổi bố cục thanh hành động */
+.feedia-ai-floating {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  z-index: 2147483640 !important;
+}
+
+/* Ẩn các nút thừa trên thanh hành động khi người dùng bật công tắc từ Popup */
+.feedia-hidden-extra-btn {
+  display: none !important;
+}
