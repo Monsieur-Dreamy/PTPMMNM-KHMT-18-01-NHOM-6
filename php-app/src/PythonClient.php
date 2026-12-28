@@ -123,8 +123,10 @@ final class PythonClient
         $ready = !empty($decoded['ready']);
         $provider = isset($decoded['provider']) ? (string) $decoded['provider'] : null;
         $model = isset($decoded['model']) ? (string) $decoded['model'] : null;
+        $sentimentModel = isset($decoded['sentiment_model']) ? (string) $decoded['sentiment_model'] : $model;
+        $biEncoderModel = isset($decoded['bi_encoder_model']) ? (string) $decoded['bi_encoder_model'] : null;
+        $biEncoderReady = isset($decoded['bi_encoder_ready']) ? (bool) $decoded['bi_encoder_ready'] : null;
         $device = isset($decoded['device']) ? (string) $decoded['device'] : null;
-        $playwrightReady = !empty($decoded['playwright_ready']);
         $errText = isset($decoded['error']) && $decoded['error'] !== null ? (string) $decoded['error'] : '';
 
         if ($ready) {
@@ -142,8 +144,10 @@ final class PythonClient
             'ready' => $ready,
             'provider' => $provider,
             'model' => $model,
+            'sentiment_model' => $sentimentModel,
+            'bi_encoder_model' => $biEncoderModel,
+            'bi_encoder_ready' => $biEncoderReady,
             'device' => $device,
-            'playwright_ready' => $playwrightReady,
             'message' => $msg,
         ];
     }
@@ -339,29 +343,28 @@ final class PythonClient
     }
 
     /**
-     * Gọi POST /v1/gmaps/analyze-place để kiểm tra cache 24h hoặc khởi chạy tác vụ nền Playwright + PhoBERT.
+     * Gọi POST /v1/gmaps/reanalyze để đổi bộ chủ đề động & phân tích lại bằng Dual-Model AI.
      *
      * @return array{ok: bool, http_code: int, error_message: string|null, data: array<string, mixed>|null}
      */
-    public function analyzeGmapsPlace(string $gmapsUrl, bool $forceRefresh = false, int $maxReviews = 30): array
+    public function reanalyzeGmapsPlace(string $productCode, int $topicSetId): array
     {
-        $url = $this->baseUrl . '/v1/gmaps/analyze-place';
+        $url = $this->baseUrl . '/v1/gmaps/reanalyze';
         $payload = [
-            'gmaps_url' => trim($gmapsUrl),
-            'force_refresh' => $forceRefresh,
-            'max_reviews' => max(1, min(100, $maxReviews)),
+            'product_code' => trim($productCode),
+            'topic_set_id' => $topicSetId,
         ];
         $jsonBody = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($jsonBody === false) {
             return [
                 'ok' => false,
                 'http_code' => 0,
-                'error_message' => 'Không mã hóa được JSON yêu cầu phân tích Google Maps.',
+                'error_message' => 'Không mã hóa được JSON yêu cầu phân tích lại.',
                 'data' => null,
             ];
         }
 
-        [$rawBody, $httpCode, $errno, $curlErr] = $this->requestJson('POST', $url, $jsonBody, 30);
+        [$rawBody, $httpCode, $errno, $curlErr] = $this->requestJson('POST', $url, $jsonBody, max($this->timeout, 90));
         if ($rawBody === false || $errno !== 0) {
             return [
                 'ok' => false,
@@ -377,7 +380,7 @@ final class PythonClient
 
         /** @var mixed $decoded */
         $decoded = json_decode((string) $rawBody, true);
-        if (!in_array($httpCode, [200, 202], true) || !is_array($decoded)) {
+        if ($httpCode !== 200 || !is_array($decoded)) {
             return [
                 'ok' => false,
                 'http_code' => $httpCode,
@@ -388,26 +391,46 @@ final class PythonClient
 
         return [
             'ok' => true,
-            'http_code' => $httpCode,
+            'http_code' => 200,
             'error_message' => null,
             'data' => $decoded,
         ];
     }
 
     /**
-     * Gọi GET /v1/jobs/{job_id} để lấy tiến độ cào Playwright + phân tích PhoBERT.
+     * Gọi POST /v1/chat tới FastAPI (Ollama Qwen2.5 + RAG MySQL) để trả lời tự nhiên.
      *
+     * @param array<int, array{role: string, content: string}> $history
      * @return array{ok: bool, http_code: int, error_message: string|null, data: array<string, mixed>|null}
      */
-    public function getGmapsJob(string $jobId): array
+    public function chatWithLlm(string $message, string $productCode = '', array $history = []): array
     {
-        $url = $this->baseUrl . '/v1/jobs/' . rawurlencode(trim($jobId));
-        [$rawBody, $httpCode, $errno, $curlErr] = $this->requestJson('GET', $url, null, 10);
+        $url = $this->baseUrl . '/v1/chat';
+        $payload = [
+            'message' => trim($message),
+            'product_code' => trim($productCode),
+            'history' => array_values($history),
+        ];
+        $jsonBody = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($jsonBody === false) {
+            return [
+                'ok' => false,
+                'http_code' => 0,
+                'error_message' => 'Không mã hóa được JSON câu hỏi chat.',
+                'data' => null,
+            ];
+        }
+
+        [$rawBody, $httpCode, $errno, $curlErr] = $this->requestJson('POST', $url, $jsonBody, max($this->timeout, 90));
         if ($rawBody === false || $errno !== 0) {
             return [
                 'ok' => false,
                 'http_code' => 0,
-                'error_message' => 'Không kết nối được dịch vụ AI để cập nhật tiến độ: ' . ($curlErr !== '' ? $curlErr : ('cURL #' . $errno)),
+                'error_message' => sprintf(
+                    'Không kết nối được dịch vụ AI Python (%s): %s',
+                    $url,
+                    $curlErr !== '' ? $curlErr : ('cURL #' . $errno)
+                ),
                 'data' => null,
             ];
         }
@@ -419,7 +442,7 @@ final class PythonClient
                 'ok' => false,
                 'http_code' => $httpCode,
                 'error_message' => $this->extractDetailMessage($decoded, (string) $rawBody),
-                'data' => null,
+                'data' => is_array($decoded) ? $decoded : null,
             ];
         }
 
