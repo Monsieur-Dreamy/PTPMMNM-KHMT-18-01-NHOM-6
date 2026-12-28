@@ -142,6 +142,202 @@ class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     provider: str
     model: str
+    sentiment_model: str | None = None
+    bi_encoder_model: str | None = None
+    bi_encoder_ready: bool | None = None
+    models: dict[str, object] = Field(default_factory=dict)
+    device: str | None = None
     ready: bool
     error: str | None = None
     prompt_version: str
+
+
+class GmapsPlaceIn(BaseModel):
+    """Thông tin địa điểm đọc trực tiếp từ DOM Google Maps qua Chrome Extension."""
+
+    name: str = Field(default="", max_length=255)
+    category: str = Field(default="", max_length=150)
+    address: str = Field(default="", max_length=500)
+    source_url: str = Field(..., min_length=8, max_length=2000)
+    external_rating: float | None = Field(default=None, ge=0.0, le=5.0)
+    total_reviews_external: int | None = Field(default=None, ge=0)
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    image_url: str | None = Field(default=None, max_length=500)
+
+
+class GmapsReviewItemIn(BaseModel):
+    """Một bài đánh giá đọc trực tiếp từ DOM Google Maps."""
+
+    author_name: str = Field(default="Khách Google Maps", max_length=120)
+    rating: int = Field(default=5, ge=1, le=5)
+    relative_time: str = Field(default="", max_length=120)
+    content: str = Field(default="", max_length=4000)
+    likes: int = Field(default=0, ge=0)
+    variant_label: str = Field(default="Khách Google Maps", max_length=120)
+
+
+class GmapsIngestAndAnalyzeRequest(BaseModel):
+    """Payload JSON trực tiếp từ Chrome Extension gửi tới POST /v1/gmaps/ingest-and-analyze."""
+
+    place: GmapsPlaceIn
+    sample_scope: dict[str, object] = Field(default_factory=dict)
+    reviews: list[GmapsReviewItemIn] = Field(default_factory=list, max_length=400)
+
+
+class GmapsIngestAndAnalyzeStats(BaseModel):
+    """Thống kê kết quả xử lý minh bạch cho POST /v1/gmaps/ingest-and-analyze."""
+
+    total_fetched: int
+    text_analyzed: int
+    star_only: int
+    labels_created: int
+
+
+class GmapsIngestAndAnalyzeResponse(BaseModel):
+    """Phản hồi chuẩn cho POST /v1/gmaps/ingest-and-analyze."""
+
+    status: Literal["ok"] = "ok"
+    product_code: str
+    topic_set_name: str
+    stats: GmapsIngestAndAnalyzeStats
+    redirect_url: str
+
+
+class GmapsIngestChunkRequest(BaseModel):
+    """Payload JSON cho từng đợt 50–100 bài gửi cuốn chiếu tới POST /v1/gmaps/ingest-chunk."""
+
+    place: GmapsPlaceIn
+    sample_scope: dict[str, object] = Field(default_factory=dict)
+    reviews: list[GmapsReviewItemIn] = Field(default_factory=list, max_length=250)
+
+
+class GmapsIngestChunkResponse(BaseModel):
+    """Phản hồi tức thì cho POST /v1/gmaps/ingest-chunk (trước khi AI chạy ngầm xong)."""
+
+    status: Literal["ok"] = "ok"
+    product_code: str
+    topic_set_name: str
+    received_count: int
+    inserted_count: int
+    pending_count: int
+    redirect_url: str
+
+
+class GmapsStatusResponse(BaseModel):
+    """Trạng thái tiến độ phân tích AI ngầm GET /v1/gmaps/status/{product_code}."""
+
+    status: Literal["ok"] = "ok"
+    product_code: str
+    total: int
+    done: int
+    pending: int
+    failed: int = 0
+
+
+class StreamingReviewIn(BaseModel):
+    """Một bài đánh giá từ Direct RPC listugcposts (có review_id duy nhất)."""
+
+    review_id: str | None = Field(default=None, max_length=128)
+    author_name: str = Field(default="Khách Google Maps", max_length=120)
+    rating: int = Field(default=5, ge=1, le=5)
+    relative_time: str = Field(default="", max_length=120)
+    content: str = Field(default="", max_length=4000)
+    likes: int = Field(default=0, ge=0)
+    variant_label: str = Field(default="Khách Google Maps", max_length=120)
+
+
+class PlaceCacheStatusResponse(BaseModel):
+    """Phản hồi Cache-Aside cho GET /api/places/{place_id}/status."""
+
+    status: Literal["fresh", "stale", "missing"]
+    cached: bool
+    place_id: str
+    product_code: str
+    total_reviews: int
+    pending_reviews: int
+    ttl_remaining_seconds: int
+    redirect_url: str
+    known_review_ids: list[str] = Field(default_factory=list)
+
+
+class ReviewsChunkRequest(BaseModel):
+    """Payload chunk ~150 bình luận gửi tới POST /api/reviews/chunk."""
+
+    place_id: str = Field(..., min_length=1, max_length=128)
+    place: GmapsPlaceIn
+    star_distribution: dict[str, int] | None = Field(default=None)
+    chunk_index: int = Field(default=0, ge=0)
+    reviews: list[StreamingReviewIn] = Field(default_factory=list, max_length=300)
+
+
+class ReviewsChunkResponse(BaseModel):
+    """Phản hồi tức thì cho POST /api/reviews/chunk."""
+
+    status: Literal["ok"] = "ok"
+    place_id: str
+    product_code: str
+    chunk_index: int
+    received_count: int
+    upserted_count: int
+    pending_count: int
+    redirect_url: str
+
+
+class PlaceFinalizeRequest(BaseModel):
+    """Yêu cầu chốt pipeline POST /api/places/{place_id}/finalize."""
+
+    star_distribution: dict[str, int] | None = Field(default=None)
+    sample_scope: dict[str, object] = Field(default_factory=dict)
+
+
+class PlaceFinalizeResponse(BaseModel):
+    """Phản hồi cho POST /api/places/{place_id}/finalize."""
+
+    status: Literal["ok"] = "ok"
+    place_id: str
+    product_code: str
+    redirect_url: str
+    stats: dict[str, int] = Field(default_factory=dict)
+
+
+class GmapsReanalyzeRequest(BaseModel):
+    """Yêu cầu đổi bộ chủ đề và phân tích lại địa điểm POST /v1/gmaps/reanalyze."""
+
+    product_code: str = Field(..., min_length=1, max_length=64)
+    topic_set_id: int = Field(..., ge=1)
+
+
+class GmapsReanalyzeResponse(BaseModel):
+    """Phản hồi cho POST /v1/gmaps/reanalyze."""
+
+    status: Literal["ok"] = "ok"
+    product_code: str
+    topic_set_id: int
+    topic_set_name: str
+    stats: dict[str, object] = Field(default_factory=dict)
+
+
+class ChatTurnIn(BaseModel):
+    """Một lượt hội thoại trong lịch sử chat."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class AdminChatRequest(BaseModel):
+    """Yêu cầu hỏi đáp Trợ lý LLM (Ollama Qwen2.5 + RAG MySQL) từ trang admin.php."""
+
+    message: str = Field(..., min_length=1, max_length=2000)
+    product_code: str = Field(default="", max_length=64)
+    history: list[ChatTurnIn] = Field(default_factory=list, max_length=12)
+
+
+class AdminChatResponse(BaseModel):
+    """Phản hồi của Trợ lý LLM POST /v1/chat."""
+
+    status: Literal["ok"] = "ok"
+    reply: str
+    provider: str
+    model: str
+    suggestions: list[str] = Field(default_factory=list)
