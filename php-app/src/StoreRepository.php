@@ -733,6 +733,7 @@ final class StoreRepository
                        b.domain AS batch_domain,
                        b.topic_set_id,
                        p.name AS product_name,
+                       p.place_category AS place_category,
                        COALESCE(rm.author_name, "Khách hàng") AS author_name,
                        COALESCE(rm.rating, 5) AS rating,
                        COALESCE(rm.variant_label, "Tiêu chuẩn") AS variant_label,
@@ -1021,15 +1022,19 @@ final class StoreRepository
      *
      * @return array<int, array<string, mixed>>
      */
-    public function listRecentGmapsPlaces(int $limit = 8): array
+    public function listRecentGmapsPlaces(int $limit = 10): array
     {
         $safeLimit = max(1, min(20, $limit));
         $stmt = $this->pdo->prepare(
-            "SELECT product_code, name, address, source_url, external_rating, image_url, last_synced_at, last_viewed_at
-               FROM products
-              WHERE source_url IS NOT NULL
-                AND last_viewed_at IS NOT NULL
-              ORDER BY last_viewed_at DESC
+            "SELECT p.product_code, p.name, p.place_category, p.address, p.source_url,
+                    p.external_rating, p.total_reviews_external, p.image_url,
+                    p.topic_set_id, ts.name AS topic_set_name,
+                    p.last_synced_at, p.last_viewed_at
+               FROM products p
+               LEFT JOIN topic_sets ts ON ts.id = p.topic_set_id
+              WHERE p.source_url IS NOT NULL
+                AND p.last_viewed_at IS NOT NULL
+              ORDER BY p.last_viewed_at DESC
               LIMIT {$safeLimit}"
         );
         $stmt->execute();
@@ -1066,11 +1071,15 @@ final class StoreRepository
             $out[] = [
                 'product_code' => $code,
                 'name' => (string) $r['name'],
+                'place_category' => (string) ($r['place_category'] ?? ''),
                 'address' => (string) ($r['address'] ?? ''),
                 'source_url' => (string) $r['source_url'],
                 'external_rating' => $ext,
+                'total_reviews_external' => $r['total_reviews_external'] !== null ? (int) $r['total_reviews_external'] : null,
                 'display_rating' => $ext ?? ($st['local_avg_rating'] > 0 ? $st['local_avg_rating'] : 0.0),
                 'total_reviews' => $st['total_reviews'],
+                'topic_set_id' => $r['topic_set_id'] !== null ? (int) $r['topic_set_id'] : null,
+                'topic_set_name' => (string) ($r['topic_set_name'] ?? ''),
                 'image_url' => (string) ($r['image_url'] ?? ''),
                 'last_synced_at' => $r['last_synced_at'] !== null ? (string) $r['last_synced_at'] : null,
                 'last_viewed_at' => $r['last_viewed_at'] !== null ? (string) $r['last_viewed_at'] : null,
@@ -1096,7 +1105,7 @@ final class StoreRepository
     }
 
     /**
-     * Lấy toàn bộ thống kê thang 1 sao -> 5 sao và ma trận 5 khía cạnh PhoBERT cho 1 quán ăn Google Maps cụ thể.
+     * Lấy toàn bộ thống kê ABSA Đa lĩnh vực (Cảm xúc theo Chủ đề + Phân bố sao + Cảnh báo lệch pha) cho 1 địa điểm.
      *
      * @return array<string, mixed>|null
      */
@@ -1108,7 +1117,11 @@ final class StoreRepository
         }
 
         $pStmt = $this->pdo->prepare(
-            'SELECT * FROM products WHERE product_code = :code AND source_url IS NOT NULL LIMIT 1'
+            'SELECT p.*, ts.name AS topic_set_name, ts.domain AS topic_set_domain
+               FROM products p
+               LEFT JOIN topic_sets ts ON ts.id = p.topic_set_id
+              WHERE p.product_code = :code AND p.source_url IS NOT NULL
+              LIMIT 1'
         );
         $pStmt->execute([':code' => $code]);
         $placeRow = $pStmt->fetch();
@@ -1116,7 +1129,7 @@ final class StoreRepository
             return null;
         }
 
-        // 1. Thống kê tổng quan & phân bố sao (5 -> 1 sao) riêng cho quán này
+        // 1. Thống kê tổng quan & phân bố sao (5 -> 1 sao) riêng cho địa điểm này
         $statStmt = $this->pdo->prepare(
             "SELECT COUNT(*) AS total_reviews,
                     COALESCE(AVG(COALESCE(rm.rating, 5)), 0) AS avg_rating,
@@ -1125,7 +1138,7 @@ final class StoreRepository
                     SUM(CASE WHEN COALESCE(rm.rating, 5) = 3 THEN 1 ELSE 0 END) AS s3,
                     SUM(CASE WHEN COALESCE(rm.rating, 5) = 2 THEN 1 ELSE 0 END) AS s2,
                     SUM(CASE WHEN COALESCE(rm.rating, 5) = 1 THEN 1 ELSE 0 END) AS s1,
-                    SUM(CASE WHEN r.content = '[Chỉ đánh giá sao]' THEN 1 ELSE 0 END) AS star_only_cnt
+                    SUM(CASE WHEN r.analysis_status = 'star_only' OR r.content = '[Chỉ đánh giá sao]' THEN 1 ELSE 0 END) AS star_only_cnt
                FROM reviews r
                LEFT JOIN review_meta rm ON rm.review_id = r.id
               WHERE r.product_code = :pcode"
@@ -1134,17 +1147,14 @@ final class StoreRepository
         $st = $statStmt->fetch() ?: [];
 
         $totalReviews = (int) ($st['total_reviews'] ?? 0);
+        $starOnlyCount = (int) ($st['star_only_cnt'] ?? 0);
+        $textAnalyzedCount = max(0, $totalReviews - $starOnlyCount);
         $avgRating = $totalReviews > 0 ? round((float) ($st['avg_rating'] ?? 0), 1) : 0.0;
         $s5 = (int) ($st['s5'] ?? 0);
         $s4 = (int) ($st['s4'] ?? 0);
         $s3 = (int) ($st['s3'] ?? 0);
         $s2 = (int) ($st['s2'] ?? 0);
         $s1 = (int) ($st['s1'] ?? 0);
-        $count45 = $s5 + $s4;
-        $count12 = $s2 + $s1;
-        $pct45 = $totalReviews > 0 ? (int) round(($count45 / $totalReviews) * 100) : 0;
-        $pct12 = $totalReviews > 0 ? (int) round(($count12 / $totalReviews) * 100) : 0;
-        $pct3 = $totalReviews > 0 ? max(0, 100 - $pct45 - $pct12) : 0;
 
         $starDistribution = [];
         foreach ([5 => $s5, 4 => $s4, 3 => $s3, 2 => $s2, 1 => $s1] as $starNum => $cnt) {
@@ -1156,10 +1166,10 @@ final class StoreRepository
             ];
         }
 
-        // 2. Lấy 5 khía cạnh chuẩn của bộ 'Quán ăn Google Maps' (hoặc topic_set_id của quán)
+        // 2. Lấy danh sách chủ đề thuộc topic_set hiện tại của địa điểm
         $tsId = $placeRow['topic_set_id'] !== null ? (int) $placeRow['topic_set_id'] : 0;
         if ($tsId <= 0) {
-            $tsLookup = $this->pdo->prepare("SELECT id FROM topic_sets WHERE name = 'Quán ăn Google Maps' LIMIT 1");
+            $tsLookup = $this->pdo->prepare("SELECT id FROM topic_sets WHERE name = 'Toàn năng (Google Maps)' LIMIT 1");
             $tsLookup->execute();
             $tsId = (int) ($tsLookup->fetchColumn() ?: 0);
         }
@@ -1182,105 +1192,137 @@ final class StoreRepository
             $matrixByTopic[$tid] = [
                 'topic_id' => $tid,
                 'topic_name' => (string) $t['name'],
-                'stars' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
+                'positive' => 0,
+                'neutral' => 0,
+                'negative' => 0,
                 'total' => 0,
-                'high_star_count' => 0,
-                'low_star_count' => 0,
-                'avg_star' => 0.0,
             ];
         }
 
-        // 3. Nhóm theo (topic_id, review_meta.rating) với điều kiện r.product_code = :pcode
+        // 3. Biểu đồ chính: Cảm xúc AI (Positive / Neutral / Negative) theo từng chủ đề (KHÔNG gán sao tổng vào khía cạnh)
         $mxStmt = $this->pdo->prepare(
-            "SELECT rl.topic_id,
-                    COALESCE(rm.rating, 5) AS star,
-                    COUNT(DISTINCT r.id) AS cnt
+            "SELECT rl.topic_id, rl.sentiment, COUNT(DISTINCT r.id) AS cnt
                FROM review_labels rl
                JOIN reviews r ON r.id = rl.review_id
-               LEFT JOIN review_meta rm ON rm.review_id = r.id
               WHERE r.product_code = :pcode
-              GROUP BY rl.topic_id, COALESCE(rm.rating, 5)"
+              GROUP BY rl.topic_id, rl.sentiment"
         );
         $mxStmt->execute([':pcode' => $code]);
 
-        $totalMentions = 0;
+        $posLabels = 0;
+        $neuLabels = 0;
+        $negLabels = 0;
         foreach ($mxStmt->fetchAll() as $row) {
             $tid = (int) $row['topic_id'];
-            $star = max(1, min(5, (int) $row['star']));
+            $sent = (string) $row['sentiment'];
             $cnt = (int) $row['cnt'];
             if (!isset($matrixByTopic[$tid])) {
                 continue;
             }
-            $matrixByTopic[$tid]['stars'][$star] = $cnt;
+            if ($sent === 'Positive') {
+                $matrixByTopic[$tid]['positive'] = $cnt;
+                $posLabels += $cnt;
+            } elseif ($sent === 'Negative') {
+                $matrixByTopic[$tid]['negative'] = $cnt;
+                $negLabels += $cnt;
+            } else {
+                $matrixByTopic[$tid]['neutral'] = $cnt;
+                $neuLabels += $cnt;
+            }
         }
 
-        // Đếm tổng lượt nhãn PhoBERT phát hiện trên quán này
-        $mCntStmt = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM review_labels rl JOIN reviews r ON r.id = rl.review_id WHERE r.product_code = :pcode'
-        );
-        $mCntStmt->execute([':pcode' => $code]);
-        $totalMentions = (int) $mCntStmt->fetchColumn();
+        $totalLabels = $posLabels + $neuLabels + $negLabels;
+        $pctPos = $totalLabels > 0 ? (int) round(($posLabels / $totalLabels) * 100) : 0;
+        $pctNeg = $totalLabels > 0 ? (int) round(($negLabels / $totalLabels) * 100) : 0;
+        $pctNeu = $totalLabels > 0 ? max(0, 100 - $pctPos - $pctNeg) : 0;
 
-        $aspectMatrix = [];
+        $aspectSentimentMatrix = [];
         $insights = [];
         foreach ($matrixByTopic as $item) {
-            $tot = $item['stars'][5] + $item['stars'][4] + $item['stars'][3] + $item['stars'][2] + $item['stars'][1];
-            $high = $item['stars'][5] + $item['stars'][4];
-            $low = $item['stars'][2] + $item['stars'][1];
-            $weightedSum = ($item['stars'][5] * 5) + ($item['stars'][4] * 4) + ($item['stars'][3] * 3) + ($item['stars'][2] * 2) + ($item['stars'][1] * 1);
+            $tot = $item['positive'] + $item['neutral'] + $item['negative'];
             $item['total'] = $tot;
-            $item['high_star_count'] = $high;
-            $item['low_star_count'] = $low;
-            $item['avg_star'] = $tot > 0 ? round($weightedSum / $tot, 1) : 0.0;
-            $aspectMatrix[] = $item;
+            $aspectSentimentMatrix[] = $item;
 
-            if ($low > 0) {
-                $lowRate = $tot > 0 ? (int) round(($low / $tot) * 100) : 0;
+            if ($item['negative'] > 0) {
+                $negRate = $tot > 0 ? (int) round(($item['negative'] / $tot) * 100) : 0;
                 $insights[] = [
-                    'priority' => $low >= 3 || $lowRate >= 40 ? 'Ưu tiên cao' : 'Cần theo dõi',
+                    'priority' => $item['negative'] >= 3 || $negRate >= 40 ? 'Ưu tiên cao' : 'Cần theo dõi',
                     'topic_id' => $item['topic_id'],
                     'topic_name' => $item['topic_name'],
-                    'title' => sprintf('"%s" có %d đánh giá 1★–2★', $item['topic_name'], $low),
-                    'metric' => sprintf('%d bài 1★–2★ / %d lượt nhắc (%d%% · TB %.1f★)', $low, $tot, $lowRate, $item['avg_star']),
-                    'action' => sprintf('Bấm vào khía cạnh "%s" (1–2 sao) để đọc chi tiết đoạn trích PhoBERT và cải thiện ngay.', $item['topic_name']),
-                    'low_count' => $low,
+                    'title' => sprintf('"%s" có %d nhận xét Tiêu cực', $item['topic_name'], $item['negative']),
+                    'metric' => sprintf('%d Tiêu cực / %d lượt nhắc (%d%% chê · %d khen)', $item['negative'], $tot, $negRate, $item['positive']),
+                    'action' => sprintf('Bấm vào cột Tiêu cực của "%s" để xem chi tiết nhận xét của khách hàng và cải thiện.', $item['topic_name']),
+                    'neg_count' => $item['negative'],
                 ];
             }
         }
-        usort($insights, static fn (array $a, array $b): int => $b['low_count'] <=> $a['low_count']);
+        usort($insights, static fn (array $a, array $b): int => $b['neg_count'] <=> $a['neg_count']);
 
-        $reviews = $this->listReviews(['product_code' => $code, 'limit' => 200]);
+        $reviews = $this->listReviews(['product_code' => $code, 'limit' => 300]);
+        $mismatchCount = 0;
+        foreach ($reviews as $rv) {
+            if (!empty($rv['is_mismatch'])) {
+                $mismatchCount++;
+            }
+        }
+
+        $sampleScope = null;
+        if (!empty($placeRow['last_sample_scope_json']) && is_string($placeRow['last_sample_scope_json'])) {
+            $decodedScope = json_decode($placeRow['last_sample_scope_json'], true);
+            if (is_array($decodedScope)) {
+                $sampleScope = $decodedScope;
+            }
+        }
+
+        // Lấy danh sách các bộ chủ đề chuẩn để hiển thị trên Bộ chuyển đổi Chủ đề động
+        $tsListStmt = $this->pdo->query(
+            "SELECT ts.id, ts.name, ts.domain, COUNT(t.id) AS topic_count
+               FROM topic_sets ts
+               JOIN topics t ON t.topic_set_id = ts.id AND t.is_active = 1
+              GROUP BY ts.id, ts.name, ts.domain
+              ORDER BY FIELD(ts.name, 'Ẩm thực', 'Lưu trú', 'Mua sắm', 'Dịch vụ & Công cộng', 'Toàn năng (Google Maps)') DESC, ts.id ASC"
+        );
+        $availableTopicSets = $tsListStmt->fetchAll();
 
         return [
             'place' => [
                 'product_code' => $code,
                 'name' => (string) $placeRow['name'],
+                'domain' => (string) $placeRow['domain'],
+                'place_category' => (string) ($placeRow['place_category'] ?? ''),
+                'topic_set_id' => $tsId,
+                'topic_set_name' => (string) ($placeRow['topic_set_name'] ?? 'Toàn năng (Google Maps)'),
                 'address' => (string) ($placeRow['address'] ?? ''),
                 'source_url' => (string) ($placeRow['source_url'] ?? ''),
                 'external_rating' => $placeRow['external_rating'] !== null ? round((float) $placeRow['external_rating'], 1) : null,
+                'total_reviews_external' => $placeRow['total_reviews_external'] !== null ? (int) $placeRow['total_reviews_external'] : null,
                 'latitude' => $placeRow['latitude'] !== null ? (float) $placeRow['latitude'] : null,
                 'longitude' => $placeRow['longitude'] !== null ? (float) $placeRow['longitude'] : null,
                 'image_url' => (string) ($placeRow['image_url'] ?? ''),
                 'last_synced_at' => $placeRow['last_synced_at'] !== null ? (string) $placeRow['last_synced_at'] : null,
                 'last_viewed_at' => $placeRow['last_viewed_at'] !== null ? (string) $placeRow['last_viewed_at'] : null,
+                'sample_scope' => $sampleScope,
             ],
             'kpis' => [
                 'total_reviews' => $totalReviews,
-                'total_mentions' => $totalMentions,
-                'star_only_count' => (int) ($st['star_only_cnt'] ?? 0),
-                'count_4_5' => $count45,
-                'count_3' => $s3,
-                'count_1_2' => $count12,
-                'pct_4_5' => $pct45,
-                'pct_3' => $pct3,
-                'pct_1_2' => $pct12,
+                'text_analyzed_count' => $textAnalyzedCount,
+                'star_only_count' => $starOnlyCount,
+                'total_labels' => $totalLabels,
+                'positive_labels' => $posLabels,
+                'neutral_labels' => $neuLabels,
+                'negative_labels' => $negLabels,
+                'pct_positive' => $pctPos,
+                'pct_neutral' => $pctNeu,
+                'pct_negative' => $pctNeg,
                 'avg_rating' => $avgRating,
                 'external_rating' => $placeRow['external_rating'] !== null ? round((float) $placeRow['external_rating'], 1) : null,
-                'low_star_count' => $count12,
+                'total_reviews_external' => $placeRow['total_reviews_external'] !== null ? (int) $placeRow['total_reviews_external'] : null,
+                'mismatch_count' => $mismatchCount,
                 'low_sample_warning' => $totalReviews > 0 && $totalReviews < 5,
             ],
             'star_distribution' => $starDistribution,
-            'aspect_star_matrix' => $aspectMatrix,
+            'aspect_sentiment_matrix' => $aspectSentimentMatrix,
+            'available_topic_sets' => $availableTopicSets,
             'insights' => array_slice($insights, 0, 5),
             'reviews' => $reviews,
         ];
@@ -1558,6 +1600,19 @@ final class StoreRepository
             }
         }
         $rating = (int) ($row['rating'] ?? 5);
+        $isStarOnly = ((string) $row['analysis_status'] === 'star_only') || ((string) $row['content'] === '[Chỉ đánh giá sao]');
+        $isMismatch = false;
+        $mismatchReason = '';
+        if (!$isStarOnly) {
+            if ($rating >= 4 && $neg > 0) {
+                $isMismatch = true;
+                $mismatchReason = "Chấm {$rating}★ nhưng có nhận xét Tiêu cực";
+            } elseif ($rating <= 2 && $pos > 0) {
+                $isMismatch = true;
+                $mismatchReason = "Chấm {$rating}★ nhưng có nhận xét Tích cực";
+            }
+        }
+
         if ($pos === 0 && $neg === 0) {
             $overall = $rating >= 4 ? 'Positive' : ($rating <= 2 ? 'Negative' : 'Neutral');
         } elseif ($neg > $pos) {
@@ -1573,6 +1628,7 @@ final class StoreRepository
             'batch_id' => (int) $row['batch_id'],
             'product_code' => (string) $row['product_code'],
             'product_name' => (string) ($row['product_name'] ?? ($row['product_code'] !== '' ? 'Sản phẩm ' . $row['product_code'] : 'Sản phẩm chung')),
+            'place_category' => (string) ($row['place_category'] ?? ''),
             'domain' => (string) ($row['batch_domain'] ?? 'Sản phẩm chung'),
             'author_name' => (string) ($row['author_name'] ?? 'Khách hàng'),
             'rating' => $rating,
@@ -1581,6 +1637,9 @@ final class StoreRepository
             'highlighted_html' => Highlighter::renderHighlightedContent((string) $row['content'], $labels),
             'images' => $images,
             'analysis_status' => (string) $row['analysis_status'],
+            'is_star_only' => $isStarOnly,
+            'is_mismatch' => $isMismatch,
+            'mismatch_reason' => $mismatchReason,
             'error_message' => $row['error_message'] !== null ? (string) $row['error_message'] : null,
             'provider' => $row['provider'] !== null ? (string) $row['provider'] : null,
             'model' => $row['model'] !== null ? (string) $row['model'] : null,

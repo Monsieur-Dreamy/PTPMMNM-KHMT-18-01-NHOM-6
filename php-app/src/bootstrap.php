@@ -16,6 +16,11 @@ if (is_file(__DIR__ . '/FeedbackRepository.php')) {
     require_once __DIR__ . '/FeedbackRepository.php';
 }
 require_once __DIR__ . '/StoreRepository.php';
+// AdminChatbot.php (nhánh vthanh/chatbot) chỉ nạp khi đã có, tránh Fatal error.
+if (is_file(__DIR__ . '/AdminChatbot.php')) {
+    require_once __DIR__ . '/AdminChatbot.php';
+}
+require_once __DIR__ . '/DashboardService.php';
 
 use App\Database;
 use App\Highlighter;
