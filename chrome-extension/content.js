@@ -14,8 +14,10 @@
 
   const BTN_WRAP_ID = 'feedia-ai-btn-wrap';
   const POPOVER_ID = 'feedia-ai-popover';
+  const RAM_SAVER_STYLE_ID = 'feedia-ram-saver-css';
   const STORAGE_KEY_HIDE = 'hideExtraButtons';
-  const MAX_DOM_HARD_CAP = 300;
+  const CHUNK_SIZE = 100;
+  const MAX_STAGNANT_ROUNDS = 5;
 
   const EXTRA_ACTION_KEYWORDS = [
     'đường đi',
@@ -35,9 +37,10 @@
   let lastUrl = window.location.href;
   let scheduledTimer = null;
   let isAnalyzingNow = false;
+  let stopRequested = false;
 
   const config = {
-    limit: 50,
+    limit: 0,              // 0 = mặc định Lấy toàn bộ (cuộn tới đáy danh sách)
     textOnly: false,
     sortMode: 'newest',    // 'newest' | 'relevant' | '7d' | '30d'
     starFilter: 'all',     // 'all' | 'positive' | 'negative'
@@ -248,12 +251,12 @@
         </div>
 
         <div>
-          <div class="feedia-section-label">1. Số lượng bài đánh giá</div>
+          <div class="feedia-section-label">1. Phạm vi thu thập</div>
           <div class="feedia-pill-row" data-group="limit">
-            <button type="button" class="feedia-pill" data-val="30">30</button>
-            <button type="button" class="feedia-pill feedia-active" data-val="50">50</button>
+            <button type="button" class="feedia-pill feedia-active" data-val="0">Tất cả (tới đáy)</button>
             <button type="button" class="feedia-pill" data-val="100">100</button>
             <button type="button" class="feedia-pill" data-val="300">300</button>
+            <button type="button" class="feedia-pill" data-val="500">500</button>
           </div>
           <label class="feedia-checkbox-row">
             <input type="checkbox" id="feedia-opt-text-only" />
@@ -281,7 +284,7 @@
         </div>
 
         <button type="button" class="feedia-start-btn" id="feedia-start-btn">
-          ⚡ Bắt đầu thu thập &amp; Phân tích
+          ⚡ Bắt đầu quét toàn bộ &amp; Phân tích
         </button>
 
         <div class="feedia-progress-box" id="feedia-progress-box">
@@ -291,6 +294,14 @@
           </div>
           <div class="feedia-progress-track">
             <div class="feedia-progress-fill" id="feedia-progress-fill"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="feedia-start-btn" id="feedia-stop-btn" style="display:none;flex:1;background:#E11D48;color:#FFFFFF;">
+              Dừng
+            </button>
+            <button type="button" class="feedia-start-btn" id="feedia-open-dash-now" style="display:none;flex:1.4;background:#0F766E;color:#FFFFFF;">
+              Mở Dashboard
+            </button>
           </div>
         </div>
 
@@ -312,7 +323,7 @@
           row.querySelectorAll('.feedia-pill').forEach((b) => b.classList.remove('feedia-active'));
           btn.classList.add('feedia-active');
           const val = btn.getAttribute('data-val');
-          if (group === 'limit') config.limit = parseInt(val, 10) || 50;
+          if (group === 'limit') config.limit = val === '0' ? 0 : (parseInt(val, 10) || 0);
           if (group === 'sortMode') config.sortMode = val || 'newest';
           if (group === 'starFilter') config.starFilter = val || 'all';
         });
@@ -497,202 +508,408 @@
       });
   }
 
-  async function collectReviewsFromDOM() {
-    const pane = getPlacePane();
-    const placeName = getPlaceName();
-    const placeCategory = getPlaceCategory(pane);
-    const address = getPlaceAddress(pane);
-    const externalRating = getExternalRating(pane);
-    const totalReviewsExternal = getTotalReviewsExternal(pane);
-    const imageUrl = getPlaceImage(pane);
-    const coords = getCoordsFromUrl(window.location.href);
+  function injectHideReviewImagesCss() {
+    if (document.getElementById(RAM_SAVER_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = RAM_SAVER_STYLE_ID;
+    style.textContent = `
+      div.jftiEf img,
+      div.jftiEf button.Tya61d,
+      div.jftiEf .KtCyie,
+      div.jftiEf .NBa7we,
+      div.jftiEf .WEBjve {
+        display: none !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
 
-    // 1. Chuyển sang tab "Bài đánh giá" nếu chưa mở
-    setPopoverProgress(8, 'Đang mở tab Bài đánh giá...');
-    const tabs = Array.from(pane.querySelectorAll('button[role="tab"]'));
-    const reviewTab = tabs.find((t) => {
-      const lbl = ((t.getAttribute('aria-label') || '') + ' ' + (t.textContent || '')).toLowerCase();
-      return lbl.includes('đánh giá') || lbl.includes('review');
+  function removeHideReviewImagesCss() {
+    const el = document.getElementById(RAM_SAVER_STYLE_ID);
+    if (el) el.remove();
+  }
+
+  function extractPlaceIdFromUrl(url) {
+    try {
+      const u = new URL(url);
+      const qPid = u.searchParams.get('query_place_id') || u.searchParams.get('place_id');
+      if (qPid) return qPid.trim();
+    } catch (_e) {}
+    const mCid = String(url || '').match(/!1s(0x[0-9a-fA-F]+:0x[0-9a-fA-F]+)/);
+    if (mCid) return mCid[1].toLowerCase();
+    const mPlace = String(url || '').match(/\/maps\/place\/([^/@?]+)/);
+    if (mPlace) return decodeURIComponent(mPlace[1]).slice(0, 80);
+    return '';
+  }
+
+  function extractStarDistributionFromDOM(pane) {
+    const dist = {};
+    const rows = pane.querySelectorAll('tr.BHOKXe[aria-label], div.ExlQHd tr[aria-label]');
+    rows.forEach((row) => {
+      const aria = row.getAttribute('aria-label') || '';
+      const m = aria.match(/([1-5])\s*(?:sao|star)[^0-9]*([\d.,]+)/i);
+      if (m) {
+        const star = m[1];
+        const count = parseInt(m[2].replace(/[.,\s]/g, ''), 10);
+        if (!Number.isNaN(count)) {
+          dist[star] = count;
+        }
+      }
     });
-    if (reviewTab && reviewTab.getAttribute('aria-selected') !== 'true') {
-      reviewTab.click();
-      await sleep(1600);
-    }
+    return Object.keys(dist).length > 0 ? dist : null;
+  }
 
-    // 2. Chọn chế độ Sắp xếp tương ứng cấu hình
-    setPopoverProgress(15, 'Đang thiết lập chế độ sắp xếp...');
-    await selectGoogleMapsSort();
-
-    // 3. Cuộn tải theo từng nhịp nhỏ kèm kiểm tra điều kiện dừng
-    const targetLimit = Math.max(10, Math.min(MAX_DOM_HARD_CAP, config.limit));
-    const maxDaysWindow = config.sortMode === '7d' ? 7 : config.sortMode === '30d' ? 30 : null;
-    let prevDomCount = 0;
-    let stagnantRounds = 0;
-
-    for (let round = 0; round < 60; round++) {
-      expandMoreButtons();
-      const cards = Array.from(document.querySelectorAll('div.jftiEf'));
-      const domCount = cards.length;
-
-      let counted = 0;
-      let textCountNow = 0;
-      let hitTimeCutoff = false;
-
-      for (const card of cards) {
-        const parsed = parseCard(card);
-        if (maxDaysWindow !== null && parsed.relative_time) {
-          const ageDays = parseRelativeDays(parsed.relative_time);
-          if (ageDays > maxDaysWindow) {
-            hitTimeCutoff = true;
-            break;
-          }
-        }
-        const isText = hasMeaningfulText(parsed.content);
-        if (isText) textCountNow++;
-        if (config.textOnly) {
-          if (isText) counted++;
+  function sendBgMessage(msg) {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage(msg, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve({ ok: false, error: chrome.runtime.lastError.message });
         } else {
-          counted++;
+          resolve(res || { ok: false, error: 'Không nhận được phản hồi từ Background Worker.' });
         }
-      }
+      });
+    });
+  }
 
-      const pct = Math.min(72, 18 + Math.round((Math.min(counted, targetLimit) / targetLimit) * 54));
-      const progressLabel = config.textOnly
-        ? `Đang cuộn tải: ${textCountNow}/${targetLimit} bài có chữ (${domCount} thẻ DOM)...`
-        : `Đang cuộn tải: ${domCount}/${targetLimit} bài đánh giá...`;
-      setPopoverProgress(pct, progressLabel);
+  function sendChunkToBackground(payload) {
+    return sendBgMessage({ type: 'INGEST_CHUNK', payload });
+  }
 
-      if (counted >= targetLimit || domCount >= MAX_DOM_HARD_CAP || hitTimeCutoff) {
-        break;
-      }
-
-      if (domCount === prevDomCount) {
-        stagnantRounds++;
-        if (stagnantRounds >= 3) break;
-      } else {
-        stagnantRounds = 0;
-        prevDomCount = domCount;
-      }
-
-      scrollReviewFeedOneStep();
-      await sleep(900 + Math.floor(Math.random() * 400));
-    }
-
-    // 4. Mở toàn văn lần cuối và trích xuất dữ liệu
-    expandMoreButtons();
-    await sleep(500);
-
-    const allCards = Array.from(document.querySelectorAll('div.jftiEf')).slice(0, MAX_DOM_HARD_CAP);
-    const collected = [];
-    let countedFinal = 0;
-    let textCountFinal = 0;
-    let starOnlyCountFinal = 0;
-
-    for (const card of allCards) {
-      const item = parseCard(card);
-
-      // Cắt theo cửa sổ thời gian nếu chọn 7 ngày / 30 ngày
-      if (maxDaysWindow !== null && item.relative_time) {
-        if (parseRelativeDays(item.relative_time) > maxDaysWindow) {
-          continue;
+  function getReviewFeedScrollHeight() {
+    let maxH = 0;
+    const cardsNow = document.querySelectorAll('div.jftiEf');
+    const lastCard = cardsNow.length > 0 ? cardsNow[cardsNow.length - 1] : null;
+    if (lastCard) {
+      let el = lastCard.parentElement;
+      while (el && el !== document.body) {
+        const st = window.getComputedStyle(el);
+        if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 10) {
+          if (el.scrollHeight > maxH) maxH = el.scrollHeight;
         }
-      }
-      // Lọc theo mức sao ưu tiên nếu người dùng chọn
-      if (config.starFilter === 'positive' && item.rating < 4) continue;
-      if (config.starFilter === 'negative' && item.rating > 2) continue;
-
-      const isText = hasMeaningfulText(item.content);
-      collected.push(item);
-      if (isText) {
-        textCountFinal++;
-        if (config.textOnly) countedFinal++;
-      } else {
-        starOnlyCountFinal++;
-      }
-      if (!config.textOnly) {
-        countedFinal++;
-      }
-      if (countedFinal >= targetLimit) {
-        break;
+        el = el.parentElement;
       }
     }
-
-    return {
-      place: {
-        name: placeName,
-        category: placeCategory,
-        address,
-        source_url: window.location.href,
-        external_rating: externalRating,
-        total_reviews_external: totalReviewsExternal,
-        latitude: coords.latitude,
-        longitude: coords.longitude,
-        image_url: imageUrl,
-      },
-      sample_scope: {
-        limit: targetLimit,
-        sort_mode: config.sortMode,
-        star_filter: config.starFilter,
-        text_only: config.textOnly,
-        fetched_count: collected.length,
-        text_count: textCountFinal,
-        star_only_count: starOnlyCountFinal,
-      },
-      reviews: collected,
-    };
+    const activePane = getPlacePane();
+    activePane.querySelectorAll('div.m6QErb.DxyBCb').forEach((box) => {
+      if (box.scrollHeight > maxH) maxH = box.scrollHeight;
+    });
+    return maxH;
   }
 
   async function runDirectAnalyzeFlow() {
     if (isAnalyzingNow) return;
     isAnalyzingNow = true;
+    stopRequested = false;
+
+    const abortController = new AbortController();
     const startBtn = document.getElementById('feedia-start-btn');
+    const stopBtn = document.getElementById('feedia-stop-btn');
+    const openNowBtn = document.getElementById('feedia-open-dash-now');
     if (startBtn) startBtn.disabled = true;
+    if (stopBtn) {
+      stopBtn.style.display = 'block';
+      stopBtn.disabled = false;
+      stopBtn.textContent = 'Dừng';
+      stopBtn.onclick = () => {
+        stopRequested = true;
+        abortController.abort();
+        stopBtn.disabled = true;
+        stopBtn.textContent = 'Đang dừng...';
+      };
+    }
+    if (openNowBtn) openNowBtn.style.display = 'none';
     setPopoverError('');
 
+    let latestRedirectUrl = '';
+
     try {
-      const payload = await collectReviewsFromDOM();
-      if (!payload.reviews || payload.reviews.length === 0) {
-        setPopoverError('Không đọc được bài đánh giá nào trên tab này (hoặc không có bài khớp bộ lọc sao/thời gian).');
-        setPopoverProgress(0, 'Chưa có dữ liệu đánh giá');
-        return;
-      }
+      const pane = getPlacePane();
+      const placeId = extractPlaceIdFromUrl(window.location.href);
+      const starDistribution = extractStarDistributionFromDOM(pane);
+      const placeInfo = {
+        name: getPlaceName(),
+        category: getPlaceCategory(pane),
+        address: getPlaceAddress(pane),
+        source_url: window.location.href,
+        external_rating: getExternalRating(pane),
+        total_reviews_external: getTotalReviewsExternal(pane),
+        latitude: getCoordsFromUrl(window.location.href).latitude,
+        longitude: getCoordsFromUrl(window.location.href).longitude,
+        image_url: getPlaceImage(pane),
+      };
 
-      setPopoverProgress(82, `Đang gửi ${payload.reviews.length} bài sang PhoBERT + Bi-Encoder...`);
-
-      const resp = await new Promise((resolve) => {
-        chrome.runtime.sendMessage({ type: 'INGEST_AND_ANALYZE', payload }, (res) => {
-          if (chrome.runtime.lastError) {
-            resolve({ ok: false, error: chrome.runtime.lastError.message });
-          } else {
-            resolve(res || { ok: false, error: 'Không nhận được phản hồi từ Background Worker.' });
+      // =====================================================================
+      // BƯỚC 1: CACHE-ASIDE — Kiểm tra DB trước khi cào (GET /api/places/{place_id}/status)
+      // =====================================================================
+      let knownReviewIds = [];
+      if (placeId) {
+        setPopoverProgress(4, 'Đang kiểm tra bộ nhớ đệm trên hệ thống...');
+        const statusResp = await sendBgMessage({ type: 'CHECK_PLACE_STATUS', placeId });
+        if (statusResp && statusResp.ok && statusResp.data) {
+          const st = statusResp.data;
+          if (st.redirect_url) latestRedirectUrl = st.redirect_url;
+          if (st.status === 'fresh' && st.cached && st.redirect_url) {
+            setPopoverProgress(100, `Đã có sẵn ${st.total_reviews} đánh giá trong DB — Đang mở Dashboard...`);
+            await sleep(300);
+            chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: st.redirect_url });
+            closePopover();
+            return;
           }
-        });
-      });
+          if (Array.isArray(st.known_review_ids)) {
+            knownReviewIds = st.known_review_ids;
+          }
+        }
+      }
 
-      if (!resp || !resp.ok || !resp.data) {
-        setPopoverError(resp && resp.error ? resp.error : 'Phân tích AI thất bại.');
+      // =====================================================================
+      // BƯỚC 2: DIRECT RPC DUAL-STREAM (bắt động listugcposts, không cuộn DOM)
+      // =====================================================================
+      const tabs = Array.from(pane.querySelectorAll('button[role="tab"]'));
+      const reviewTab = tabs.find((t) => {
+        const lbl = ((t.getAttribute('aria-label') || '') + ' ' + (t.textContent || '')).toLowerCase();
+        return lbl.includes('đánh giá') || lbl.includes('review');
+      });
+      if (reviewTab && reviewTab.getAttribute('aria-selected') !== 'true') {
+        setPopoverProgress(8, 'Đang mở tab Đánh giá để bắt luồng RPC...');
+        reviewTab.click();
+        await sleep(1200);
+      }
+
+      const rpcScraper = window.FeediaDualStreamScraper;
+      let templateUrl = rpcScraper ? rpcScraper.getCapturedTemplateUrl() : '';
+      if (!templateUrl && rpcScraper) {
+        // Chờ thêm tối đa 1.5s để rpc_interceptor.js bắt được gói listugcposts đầu tiên
+        for (let i = 0; i < 6 && !templateUrl && !stopRequested; i++) {
+          await sleep(250);
+          templateUrl = rpcScraper.getCapturedTemplateUrl();
+        }
+      }
+
+      if (rpcScraper && templateUrl && placeId && !stopRequested) {
+        setPopoverProgress(14, 'Đã bắt được luồng RPC — đang chạy song song 2 luồng Mới nhất + Thấp điểm nhất...');
+        try {
+          const rpcResult = await rpcScraper.runDualStream({
+            templateUrl,
+            placeId,
+            placeInfo,
+            starDistribution,
+            knownReviewIds,
+            abortController,
+            onProgress: ({ textCount, rawCount, totalUploaded, targetText }) => {
+              const pct = Math.min(92, 16 + Math.round((Math.min(textCount, targetText) / targetText) * 76));
+              setPopoverProgress(
+                pct,
+                `Dual-Stream RPC: ${textCount}/${targetText} bài có chữ (${rawCount} tổng · đã đẩy ${totalUploaded} bài)...`
+              );
+            },
+            sendChunk: async (chunkPayload) => {
+              const r = await sendBgMessage({ type: 'POST_REVIEWS_CHUNK', payload: chunkPayload });
+              if (r && r.ok && r.data && r.data.redirect_url) {
+                latestRedirectUrl = r.data.redirect_url;
+                if (openNowBtn && openNowBtn.style.display === 'none') {
+                  openNowBtn.style.display = 'block';
+                  openNowBtn.onclick = () => {
+                    chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: latestRedirectUrl });
+                  };
+                }
+              }
+              return r;
+            },
+          });
+
+          if (rpcResult.rawCount > 0) {
+            setPopoverProgress(95, 'Đang hoàn tất gán nhãn lô cuối & cập nhật cache...');
+            const finResp = await sendBgMessage({
+              type: 'FINALIZE_PLACE',
+              placeId,
+              payload: {
+                star_distribution: starDistribution,
+                sample_scope: {
+                  mode: 'dual_stream_rpc',
+                  text_count: rpcResult.textCount,
+                  raw_count: rpcResult.rawCount,
+                  lowest_stream_text: rpcResult.lowestTextAdded,
+                },
+              },
+            });
+            if (finResp && finResp.ok && finResp.data && finResp.data.redirect_url) {
+              latestRedirectUrl = finResp.data.redirect_url;
+            }
+            setPopoverProgress(
+              100,
+              `Hoàn tất Dual-Stream RPC: ${rpcResult.textCount} bài có chữ / ${rpcResult.rawCount} tổng!`
+            );
+            if (!stopRequested && latestRedirectUrl) {
+              await sleep(400);
+              chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: latestRedirectUrl });
+              closePopover();
+            }
+            return;
+          }
+        } catch (rpcErr) {
+          console.warn('[Feedia] Dual-Stream RPC fallback to DOM:', rpcErr);
+        }
+      }
+
+      // =====================================================================
+      // BƯỚC 3 (FALLBACK): Nếu không bắt được listugcposts -> Cuộn DOM cuốn chiếu
+      // =====================================================================
+      injectHideReviewImagesCss();
+      if (!stopRequested) {
+        setPopoverProgress(12, 'Chuyển sang chế độ dự phòng đọc DOM cuốn chiếu...');
+        await selectGoogleMapsSort();
+      }
+
+      const unlimited = config.limit === 0;
+      const targetLimit = unlimited ? Infinity : Math.max(10, config.limit);
+      const maxDaysWindow = config.sortMode === '7d' ? 7 : config.sortMode === '30d' ? 30 : null;
+
+      const processedCards = new WeakSet();
+      const chunkBuffer = [];
+      let totalSent = 0;
+      let totalCounted = 0;
+      let textCountTotal = 0;
+      let starOnlyTotal = 0;
+      let prevDomCount = 0;
+      let prevScrollHeight = 0;
+      let stagnantRounds = 0;
+
+      const flushChunk = async () => {
+        if (chunkBuffer.length === 0) return;
+        const batch = chunkBuffer.splice(0, chunkBuffer.length);
+        const resp = await sendChunkToBackground({
+          place: placeInfo,
+          sample_scope: {
+            limit: unlimited ? 'all' : targetLimit,
+            sort_mode: config.sortMode,
+            star_filter: config.starFilter,
+            text_only: config.textOnly,
+            fetched_count: totalSent + batch.length,
+            text_count: textCountTotal,
+            star_only_count: starOnlyTotal,
+          },
+          reviews: batch,
+        });
+        if (!resp || !resp.ok || !resp.data) {
+          throw new Error((resp && resp.error) || 'Gửi đợt bình luận thất bại.');
+        }
+        totalSent += batch.length;
+        if (resp.data.redirect_url) {
+          latestRedirectUrl = resp.data.redirect_url;
+          if (openNowBtn && openNowBtn.style.display === 'none') {
+            openNowBtn.style.display = 'block';
+            openNowBtn.onclick = () => {
+              chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: latestRedirectUrl });
+            };
+          }
+        }
+      };
+
+      // 4. Cuộn liên tục tới đáy & gửi cuốn chiếu từng đợt 100 bình luận sang POST /v1/gmaps/ingest-chunk
+      while (!stopRequested) {
+        expandMoreButtons();
+        await sleep(140);
+
+        const cards = Array.from(document.querySelectorAll('div.jftiEf'));
+        const domCount = cards.length;
+        const currentScrollHeight = getReviewFeedScrollHeight();
+        let hitTimeCutoff = false;
+
+        for (const card of cards) {
+          if (stopRequested) break;
+          if (processedCards.has(card)) continue;
+          processedCards.add(card);
+
+          const item = parseCard(card);
+          if (maxDaysWindow !== null && item.relative_time) {
+            if (parseRelativeDays(item.relative_time) > maxDaysWindow) {
+              hitTimeCutoff = true;
+              break;
+            }
+          }
+          if (config.starFilter === 'positive' && item.rating < 4) continue;
+          if (config.starFilter === 'negative' && item.rating > 2) continue;
+
+          const isText = hasMeaningfulText(item.content);
+          chunkBuffer.push(item);
+          if (isText) {
+            textCountTotal++;
+            if (config.textOnly) totalCounted++;
+          } else {
+            starOnlyTotal++;
+          }
+          if (!config.textOnly) {
+            totalCounted++;
+          }
+
+          if (chunkBuffer.length >= CHUNK_SIZE) {
+            await flushChunk();
+          }
+
+          if (totalCounted >= targetLimit) {
+            break;
+          }
+        }
+
+        const expectedTotal = unlimited
+          ? Math.max(100, placeInfo.total_reviews_external || (totalSent + chunkBuffer.length + 100))
+          : targetLimit;
+        const pct = Math.min(94, 12 + Math.round(((totalSent + chunkBuffer.length) / expectedTotal) * 82));
+
+        const labelText = totalSent > 0
+          ? `Đang quét toàn bộ: đã gửi ${totalSent} bình luận (đang gom +${chunkBuffer.length})...`
+          : `Đang quét toàn bộ: đã đọc ${chunkBuffer.length} bình luận...`;
+        setPopoverProgress(pct, labelText);
+
+        if (stopRequested || totalCounted >= targetLimit || hitTimeCutoff) {
+          break;
+        }
+
+        // Điều kiện dừng an toàn: cả scrollHeight lẫn số lượng review đều không tăng sau 5 lần cuộn liên tiếp
+        if (domCount <= prevDomCount && currentScrollHeight <= prevScrollHeight) {
+          stagnantRounds++;
+          if (stagnantRounds >= MAX_STAGNANT_ROUNDS) {
+            break;
+          }
+        } else {
+          stagnantRounds = 0;
+          if (domCount > prevDomCount) prevDomCount = domCount;
+          if (currentScrollHeight > prevScrollHeight) prevScrollHeight = currentScrollHeight;
+        }
+
+        scrollReviewFeedOneStep();
+        // Độ trễ nghỉ 600ms – 900ms mỗi nhịp để Google Maps kịp tải thêm dữ liệu
+        await sleep(600 + Math.floor(Math.random() * 301));
+      }
+
+      // Gửi nốt phần dư cuối cùng khi chạm đáy hoặc khi người dùng bấm Dừng
+      await flushChunk();
+
+      if (totalSent === 0) {
+        setPopoverError('Không đọc được bình luận nào trên tab này (hoặc không có bài khớp bộ lọc).');
+        setPopoverProgress(0, 'Chưa có dữ liệu bình luận');
         return;
       }
 
-      const d = resp.data;
-      const stats = d.stats || {};
-      setPopoverProgress(
-        100,
-        `Hoàn tất! ${stats.text_analyzed || 0} bài AI · ${stats.star_only || 0} bài chỉ sao · Đang mở Dashboard...`
-      );
+      const doneMsg = stopRequested
+        ? `Đã dừng! Đã gửi ${totalSent} bình luận về hệ thống (AI đang chạy ngầm).`
+        : `Hoàn tất quét toàn bộ: đã gửi ${totalSent} bình luận về hệ thống!`;
+      setPopoverProgress(100, doneMsg);
 
-      await sleep(500);
-      const redirectUrl =
-        d.redirect_url ||
-        `http://127.0.0.1:8080/admin.php?product_code=${encodeURIComponent(d.product_code || '')}`;
-
-      chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: redirectUrl });
-      closePopover();
+      if (!stopRequested && latestRedirectUrl) {
+        await sleep(450);
+        chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD_TAB', url: latestRedirectUrl });
+        closePopover();
+      }
     } catch (err) {
       setPopoverError('Lỗi khi thu thập DOM: ' + String(err && err.message ? err.message : err));
     } finally {
+      // Luôn khôi phục lại hiển thị ảnh đại diện & ảnh đính kèm khi xong hoặc khi bấm Dừng
+      removeHideReviewImagesCss();
       isAnalyzingNow = false;
+      stopRequested = false;
       if (startBtn) startBtn.disabled = false;
+      if (stopBtn) stopBtn.style.display = 'none';
     }
   }
 

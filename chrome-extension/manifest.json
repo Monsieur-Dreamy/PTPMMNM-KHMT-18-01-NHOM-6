@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Feedia ABSA — Phân tích Đa lĩnh vực Google Maps (PhoBERT + Bi-Encoder)",
-  "version": "2.0.0",
-  "description": "Đọc DOM bài đánh giá trực tiếp trên Google Maps (không Playwright), gửi sang FastAPI Dual-Model AI (PhoBERT + Bi-Encoder) và mở Dashboard Đa lĩnh vực.",
+  "name": "Feedia ABSA — Phân tích Đa lĩnh vực Google Maps (Cache-First + Streaming)",
+  "version": "3.0.0",
+  "description": "Cache-First + Direct RPC Dual-Stream Google Maps Scraper -> FastAPI Batch Inference -> Dashboard Đa lĩnh vực.",
   "permissions": [
     "storage",
     "activeTab",
@@ -37,7 +37,16 @@
         "https://www.google.com/maps/*",
         "https://www.google.com.vn/maps/*"
       ],
-      "js": ["content.js"],
+      "js": ["rpc_interceptor.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.google.com/maps/*",
+        "https://www.google.com.vn/maps/*"
+      ],
+      "js": ["dual_stream_scraper.js", "content.js"],
       "css": ["styles.css"],
       "run_at": "document_idle"
     }
