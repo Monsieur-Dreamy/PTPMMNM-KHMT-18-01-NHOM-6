@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
+use App\AdminChatbot;
+use App\DashboardService;
 use App\PythonClient;
 use App\StoreRepository;
 
@@ -97,6 +99,7 @@ function handle_uploaded_review_images(): array
 
 try {
     $repo = new StoreRepository();
+    $dashService = new DashboardService();
     $pythonClient = new PythonClient();
 
     // Xuất CSV chuẩn UTF-8 BOM cho Microsoft Excel
@@ -247,42 +250,25 @@ try {
                 'ai_health' => $pythonClient->checkHealth(),
             ]);
 
-        case 'gmaps_analyze':
+        case 'gmaps_reanalyze':
             $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
-            $gmapsUrl = trim((string) ($body['gmaps_url'] ?? ''));
-            if ($gmapsUrl === '') {
-                throw new InvalidArgumentException('Vui lòng dán đường dẫn Google Maps của quán ăn.');
+            $pcode = trim((string) ($body['product_code'] ?? ''));
+            $topicSetId = (int) ($body['topic_set_id'] ?? 0);
+            if ($pcode === '' || $topicSetId <= 0) {
+                throw new InvalidArgumentException('Thiếu product_code hoặc topic_set_id hợp lệ.');
             }
-            $forceRefresh = !empty($body['force_refresh']);
-            $maxReviews = isset($body['max_reviews']) ? (int) $body['max_reviews'] : 30;
-            $resp = $pythonClient->analyzeGmapsPlace($gmapsUrl, $forceRefresh, $maxReviews);
+            $resp = $pythonClient->reanalyzeGmapsPlace($pcode, $topicSetId);
             if (!$resp['ok'] || !is_array($resp['data'])) {
                 json_response([
                     'ok' => false,
-                    'error' => $resp['error_message'] ?? 'Không thể khởi chạy phân tích Google Maps.',
+                    'error' => $resp['error_message'] ?? 'Không thể phân tích lại theo bộ chủ đề mới.',
                 ], $resp['http_code'] >= 400 ? $resp['http_code'] : 502);
             }
             json_response([
                 'ok' => true,
-                'http_code' => $resp['http_code'],
                 'result' => $resp['data'],
-            ], $resp['http_code']);
-
-        case 'gmaps_job':
-            $jobId = trim((string) ($_GET['job_id'] ?? ''));
-            if ($jobId === '') {
-                throw new InvalidArgumentException('Thiếu tham số job_id.');
-            }
-            $resp = $pythonClient->getGmapsJob($jobId);
-            if (!$resp['ok'] || !is_array($resp['data'])) {
-                json_response([
-                    'ok' => false,
-                    'error' => $resp['error_message'] ?? 'Không lấy được trạng thái tiến trình.',
-                ], $resp['http_code'] >= 400 ? $resp['http_code'] : 502);
-            }
-            json_response([
-                'ok' => true,
-                'job' => $resp['data'],
+                'recent_places' => $repo->listRecentGmapsPlaces(10),
+                'place_dashboard' => $repo->getGmapsPlaceDashboard($pcode),
             ]);
 
         case 'gmaps_place_dashboard':
@@ -290,7 +276,7 @@ try {
             if ($pcode !== '' && !empty($_GET['touch'])) {
                 $repo->touchProductViewed($pcode);
             }
-            $recentPlaces = $repo->listRecentGmapsPlaces(8);
+            $recentPlaces = $repo->listRecentGmapsPlaces(10);
             if ($pcode === '' && $recentPlaces !== []) {
                 $pcode = (string) $recentPlaces[0]['product_code'];
             }
@@ -301,6 +287,56 @@ try {
                 'recent_places' => $recentPlaces,
                 'place_dashboard' => $placeDashboard,
                 'ai_health' => $pythonClient->checkHealth(),
+            ]);
+
+        case 'admin_chat':
+            $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
+            $message = trim((string) ($body['message'] ?? ''));
+            $pcode = trim((string) ($body['product_code'] ?? ''));
+            $rawHistory = is_array($body['history'] ?? null) ? $body['history'] : [];
+            $history = [];
+            foreach (array_slice($rawHistory, -6) as $turn) {
+                if (!is_array($turn)) {
+                    continue;
+                }
+                $role = (string) ($turn['role'] ?? '');
+                $content = trim((string) ($turn['content'] ?? ''));
+                if (in_array($role, ['user', 'assistant'], true) && $content !== '') {
+                    $history[] = ['role' => $role, 'content' => mb_substr($content, 0, 1500, 'UTF-8')];
+                }
+            }
+
+            $recentPlaces = $repo->listRecentGmapsPlaces(10);
+            if ($pcode === '' && $recentPlaces !== []) {
+                $pcode = (string) $recentPlaces[0]['product_code'];
+            }
+
+            if ($message !== '') {
+                $llmResp = $pythonClient->chatWithLlm($message, $pcode, $history);
+                if (!empty($llmResp['ok']) && is_array($llmResp['data']) && !empty($llmResp['data']['reply'])) {
+                    $llmData = $llmResp['data'];
+                    json_response([
+                        'ok' => true,
+                        'reply' => (string) $llmData['reply'],
+                        'suggestions' => is_array($llmData['suggestions'] ?? null) ? $llmData['suggestions'] : [],
+                        'provider' => (string) ($llmData['provider'] ?? 'ollama'),
+                        'model' => (string) ($llmData['model'] ?? 'qwen2.5'),
+                        'timestamp' => date('H:i'),
+                    ]);
+                }
+            }
+
+            $placeDashboard = $pcode !== '' ? $repo->getGmapsPlaceDashboard($pcode) : null;
+            $chatbot = new AdminChatbot();
+            $chatResult = $chatbot->answer($message, $placeDashboard, $pythonClient->checkHealth(), $recentPlaces);
+            json_response([
+                'ok' => true,
+                'reply' => $chatResult['reply'],
+                'suggestions' => $chatResult['suggestions'],
+                'provider' => 'fallback',
+                'model' => 'rule-based',
+                'intent' => $chatResult['intent'],
+                'timestamp' => date('H:i'),
             ]);
 
         case 'review_detail':
@@ -362,6 +398,124 @@ try {
             $reviewId = (int) ($body['review_id'] ?? 0);
             $repo->deleteReview($reviewId);
             json_response(['ok' => true]);
+
+        // =====================================================================
+        // ENDPOINTS DASHBOARD MỚI (OVERVIEW, FOCUS, PAGINATION, COMPARE, AUTH)
+        // =====================================================================
+        case 'overview':
+            $pcode = trim((string) ($_GET['product_code'] ?? ''));
+            $touch = !empty($_GET['touch']);
+            $data = $dashService->getOverview($pcode, $touch);
+            json_response(['ok' => true] + $data);
+
+        case 'featured_reviews':
+            $pcode = trim((string) ($_GET['product_code'] ?? ''));
+            $sentiment = trim((string) ($_GET['sentiment'] ?? ''));
+            $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 16;
+            json_response([
+                'ok' => true,
+                'sentiment' => $sentiment,
+                'items' => $dashService->getFeaturedReviews($pcode, $sentiment, $limit),
+            ]);
+
+        case 'reviews':
+            $result = $dashService->getPaginatedReviews([
+                'product_code' => $_GET['product_code'] ?? '',
+                'star' => isset($_GET['star']) ? (int) $_GET['star'] : 0,
+                'sentiment' => $_GET['sentiment'] ?? '',
+                'sort' => $_GET['sort'] ?? 'newest',
+                'q' => $_GET['q'] ?? '',
+                'page' => isset($_GET['page']) ? (int) $_GET['page'] : 1,
+                'limit' => isset($_GET['limit']) ? (int) $_GET['limit'] : 20,
+            ]);
+            json_response(['ok' => true] + $result);
+
+        case 'places_for_compare':
+            $result = $dashService->getPlacesForCompare([
+                'topic_label' => $_GET['topic_label'] ?? '',
+                'topic_set_id' => isset($_GET['topic_set_id']) ? (int) $_GET['topic_set_id'] : 0,
+                'exclude_product_code' => $_GET['exclude_product_code'] ?? '',
+                'q' => $_GET['q'] ?? '',
+            ]);
+            json_response(['ok' => true] + $result);
+
+        case 'compare':
+            $code1 = trim((string) ($_GET['code1'] ?? ''));
+            $code2 = trim((string) ($_GET['code2'] ?? ''));
+            $result = $dashService->getComparison($code1, $code2);
+            json_response(['ok' => true] + $result);
+
+        case 'update_place_coords':
+            $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
+            $pcode = trim((string) ($body['product_code'] ?? ''));
+            $lat = (float) ($body['lat'] ?? 0);
+            $lng = (float) ($body['lng'] ?? 0);
+            $dashService->updatePlaceCoords($pcode, $lat, $lng);
+            json_response(['ok' => true]);
+
+        case 'register':
+            $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
+            $user = $dashService->registerUser(
+                (string) ($body['full_name'] ?? ''),
+                (string) ($body['email'] ?? ''),
+                (string) ($body['password'] ?? '')
+            );
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user'] = $user;
+            json_response(['ok' => true, 'user' => $user]);
+
+        case 'login':
+            $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
+            $user = $dashService->loginUser(
+                (string) ($body['email'] ?? ''),
+                (string) ($body['password'] ?? '')
+            );
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user'] = $user;
+            json_response(['ok' => true, 'user' => $user]);
+
+        case 'logout':
+            unset($_SESSION['user_id'], $_SESSION['user']);
+            json_response(['ok' => true, 'user' => null]);
+
+        case 'me':
+            $uid = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+            $meUser = $uid > 0 ? $dashService->getUserById($uid) : null;
+            $_SESSION['user'] = $meUser;
+            json_response([
+                'ok' => true,
+                'user' => $meUser,
+            ]);
+
+        case 'ai_status':
+            $pcode = trim((string) ($_GET['product_code'] ?? ''));
+            json_response(['ok' => true] + $dashService->getPlaceAiStatus($pcode));
+
+        case 'admin_moderation_reviews':
+            $uid = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+            $curUser = $uid > 0 ? $dashService->getUserById($uid) : null;
+            if ($curUser === null || ($curUser['role'] ?? 'user') !== 'admin') {
+                json_response(['ok' => false, 'error' => 'Bạn không có quyền truy cập khu vực Quản trị & Duyệt nhãn.'], 403);
+            }
+            $pcode = trim((string) ($_GET['product_code'] ?? ''));
+            $flt = trim((string) ($_GET['filter'] ?? 'all'));
+            $pg = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+            $lim = isset($_GET['limit']) ? (int) $_GET['limit'] : 20;
+            json_response(['ok' => true] + $dashService->getAdminModerationReviews($pcode, $flt, $pg, $lim));
+
+        case 'admin_save_label':
+            $uid = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+            $curUser = $uid > 0 ? $dashService->getUserById($uid) : null;
+            if ($curUser === null || ($curUser['role'] ?? 'user') !== 'admin') {
+                json_response(['ok' => false, 'error' => 'Chỉ tài khoản quản trị viên (admin) mới được phép lưu duyệt nhãn.'], 403);
+            }
+            $body = $_POST !== [] ? $_POST : (json_decode((string) file_get_contents('php://input'), true) ?: []);
+            $reviewId = (int) ($body['review_id'] ?? 0);
+            $topicId = (int) ($body['topic_id'] ?? 0);
+            $sentiment = trim((string) ($body['sentiment'] ?? ''));
+            $labelId = isset($body['label_id']) && (int) $body['label_id'] > 0 ? (int) $body['label_id'] : null;
+            $saved = $dashService->adminSaveReviewLabel($reviewId, $topicId, $sentiment, $labelId);
+            json_response(['ok' => true] + $saved);
 
         default:
             json_response(['ok' => false, 'error' => 'Hành động API không hợp lệ.'], 400);
